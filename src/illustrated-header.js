@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 import { F, GUARDED, ICONS, SECURED } from "./core.js";
 import { clamp, esc, fmtPct, intlLocale, t } from "./helpers.js";
-import { SCHEDULE_KEYS, SCHEDULE_WORDS, TIME_RE, TRAVEL_MOVES, TRAVEL_TICK_MS, areaOf, classOf, dayDiff, estimate, favoritesOf, fmtTime, has, hasTilt, isMoving, isOffline, itemsOf, nameOf, numAttr, pedestrianOf, positionOf, scheduleOf, stateClass, svgIcon, tiltOf, travelTimeOf, whenOf } from "./automatic-schedule.js";
+import { SCHEDULE_KEYS, SCHEDULE_WORDS, TIME_RE, TRAVEL_MOVES, TRAVEL_TICK_MS, areaOf, classOf, dayDiff, estimate, favoritesOf, fmtTime, has, hasTilt, isMoving, isOffline, itemsOf, nameOf, numAttr, pedestrianOf, positionOf, scheduleOf, stateClass, svgIcon, tiltOf, tiltOpenness, travelTimeOf, whenOf } from "./automatic-schedule.js";
 import { AXES, SCENE_STYLE, axisOf, coverSvg } from "./pictures.js";
 import { BASE_STYLE, CONFIRM_GUARD_MS, DIALOG_STYLE, FOCUS_SELECTOR, FULL_STYLE, GROUP_ACTIONS, HOLD_MS, KEY_COMMIT_MS, MINI_STYLE, SERVICES, TARGET_MS, focusKey, isOutside, watchOutside } from "./styles.js";
 import { STRINGS } from "./i18n/strings.js";
@@ -660,7 +660,9 @@ export class CoverBase extends HTMLElement {
   // Moves the picture, the slider and the value label of a cover to `value` without a redraw.
   _preview(id, kind, value) {
     const v = String(value);
-    for (const n of this.shadowRoot.querySelectorAll(`[data-for="${CSS_ESCAPE(id)}"]`)) n.style?.setProperty(kind === "tilt" ? "--t" : "--p", v);
+    // The slider follows the tilt; the picture, how open the slats are at that tilt
+    const drawn = kind === "tilt" ? String(tiltOpenness(this._hass?.states?.[id], value)) : v;
+    for (const n of this.shadowRoot.querySelectorAll(`[data-for="${CSS_ESCAPE(id)}"]`)) n.style?.setProperty(kind === "tilt" ? "--t" : "--p", n.classList?.contains("track") ? v : drawn);
     for (const n of this.shadowRoot.querySelectorAll(`[data-slider="${kind}"][data-entity="${CSS_ESCAPE(id)}"]`)) {
       n.setAttribute("aria-valuenow", v);
       n.setAttribute("aria-valuetext", this._pct(value));
@@ -927,7 +929,7 @@ export class CoverBase extends HTMLElement {
     const off = isOffline(s);
     const p = this._posOf(item) ?? (isMoving(s) ? 50 : 100);
     // A pergola's louvres turn with its tilt, else with its position (many report the louvres' angle as one).
-    const tilt = tiltOf(s) ?? (item.cls === "pergola" ? p : p > 0 ? 50 : 0);
+    const tilt = tiltOpenness(s, tiltOf(s)) ?? (item.cls === "pergola" ? p : p > 0 ? 50 : 0);
     const lit = item.light && this._hass?.states?.[item.light]?.state === "on" ? "lit" : "";
     const cls = [base, stateClass(s, item.cls), isMoving(s) ? `moving ${s.state}` : "", item.timed ? "timed" : "", off ? "off" : "", lit].filter(Boolean).join(" ");
     return { p, off, cls, style: `--p:${p};--t:${tilt}` };

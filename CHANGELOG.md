@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.0 - 2026-12-03
+
+### Features
+- **Slats drawn at their real angle**: when a cover describes its tilt (Home Assistant 2026.12) — its open tilt and closed tilts (`open_tilt_position`, `closed_tilt_positions`: slats closed at 0, at 100 or at both ends, such as 180° slats open at 50) or its slat angles at tilt 0 and 100 (`tilt_start_angle` / `tilt_end_angle`) — the scene shows the slats as open as they really are, the tilt slider keeping the cover's own value. Covers without the description are drawn as before (open at 100, closed at 0).
+
 ## 1.13.0 - 2026-11-28
 
 ### Features
