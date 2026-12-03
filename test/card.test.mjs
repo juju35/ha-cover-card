@@ -22,6 +22,27 @@ test("position and tilt follow Home Assistant's convention, whole numbers from 0
   assert.equal(cc.tiltOf({ state: "open", attributes: { current_tilt_position: "45" } }), 45);
 });
 
+test("slats drawn as open as the cover's tilt description says (Home Assistant 2026.12)", () => {
+  const at = (attributes, tilt) => cc.tiltOpenness({ state: "open", attributes }, tilt);
+  // No description: open at 100, closed at 0, as before
+  assert.equal(at({}, 0), 0);
+  assert.equal(at({}, 60), 60);
+  assert.equal(at({}, null), null);
+  // Open at 50, closed at both ends (BleBox 180° slats)
+  const both = { open_tilt_position: 50, closed_tilt_positions: [0, 100] };
+  assert.equal(at(both, 50), 100);
+  assert.equal(at(both, 0), 0);
+  assert.equal(at(both, 100), 0);
+  assert.equal(at(both, 75), 50);
+  // Open at 0, closed at 100
+  assert.equal(at({ open_tilt_position: 0, closed_tilt_positions: [100] }, 25), 75);
+  // Slat angles win: -90° at 0, 90° at 100 → flat at both ends, open (0°) at 50
+  const angles = { tilt_start_angle: -90, tilt_end_angle: 90, open_tilt_position: 100, closed_tilt_positions: [0] };
+  assert.equal(at(angles, 50), 100);
+  assert.equal(at(angles, 100), 0);
+  assert.equal(at(angles, 25), 50);
+});
+
 test("percentages are whole and written the way of the language", () => {
   assert.equal(cc.fmtPct(42.4, "en"), "42%");
   assert.equal(cc.fmtPct(42.6, "fr").replace(/\s/g, " "), "43 %");

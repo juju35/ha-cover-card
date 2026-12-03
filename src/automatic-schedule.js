@@ -70,6 +70,26 @@ export const positionOf = (s) => {
   return null;
 };
 export const tiltOf = (s) => numAttr(s, "current_tilt_position");
+// How open the slats are drawn (0 closed, 100 open) at a tilt: tilt 100 open and 0 closed, unless the cover says
+// otherwise (Home Assistant 2026.12): its slat angles at tilt 0 and 100 (tilt_start_angle / tilt_end_angle, 0° open,
+// ±90° flat and closed), else its open tilt (open_tilt_position) and closed tilts (closed_tilt_positions: 0, 100 or both).
+export function tiltOpenness(s, tilt) {
+  if (tilt === null || tilt === undefined || Number.isNaN(Number(tilt))) return tilt;
+  const t = Math.min(100, Math.max(0, Number(tilt)));
+  const a = s?.attributes || {};
+  const start = Number(a.tilt_start_angle);
+  const end = Number(a.tilt_end_angle);
+  if (a.tilt_start_angle !== undefined && a.tilt_end_angle !== undefined && Number.isFinite(start) && Number.isFinite(end)) {
+    const angle = start + ((end - start) * t) / 100;
+    return Math.round(100 * (1 - Math.min(90, Math.abs(angle)) / 90));
+  }
+  const open = Number.isFinite(Number(a.open_tilt_position)) ? Number(a.open_tilt_position) : 100;
+  const closed = (Array.isArray(a.closed_tilt_positions) ? a.closed_tilt_positions : [0]).map(Number).filter((c) => Number.isFinite(c) && c !== open);
+  if (!closed.length) return t;
+  // The closed end on the same side of the open tilt, else the other one
+  const side = closed.find((c) => (c - open) * (t - open) > 0) ?? closed[0];
+  return Math.round(100 * Math.max(0, 1 - Math.abs(t - open) / Math.abs(side - open)));
+}
 
 // Features of a cover. Without supported_features (an old template cover), what its attributes tell.
 export const featuresOf = (s) => {
