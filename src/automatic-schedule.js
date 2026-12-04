@@ -192,7 +192,9 @@ export const svgIcon = (path, cls = "") => `<svg class="icon ${cls}" viewBox="0 
 export const areaOf = (hass, id) => {
   const e = hass?.entities?.[id];
   if (!e) return null;
-  return e.area_id || hass.devices?.[e.device_id]?.area_id || null;
+  // A child device (Home Assistant 2026.12) without an area of its own: its parent's
+  const dev = hass.devices?.[e.device_id];
+  return e.area_id || dev?.area_id || hass.devices?.[dev?.parent_device_id]?.area_id || null;
 };
 export const findArea = (hass, ref) => {
   if (!ref || !hass?.areas) return null;
