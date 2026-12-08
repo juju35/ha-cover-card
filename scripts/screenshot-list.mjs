@@ -52,6 +52,8 @@ export const shots = twins([
     clock: "2026-06-15T15:20:00Z",
     config: { entity: "cover.living_room_bay_window", open_time: "sensor.bay_window_opening", close_time: "sensor.bay_window_closing", favorites: [25, 50, 75] },
   },
+  // The opening percentage centred (`center_value`): the buttons keep the full width of the column.
+  { file: "card-centered", type: "cover-card", width: 420, config: { entity: "cover.living_room_bay_window", center_value: true } },
   { file: "card-unavailable", type: "cover-card", width: 420, config: { entity: "cover.guest_room_shutter" } },
   { file: "mini-card", type: "cover-mini-card", width: 400, config: { area: "living_room" } },
   { file: "mini-card-swing", type: "cover-mini-card", width: 400, config: { entity: "cover.swing_gate" } },

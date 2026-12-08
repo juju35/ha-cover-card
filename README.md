@@ -337,6 +337,18 @@ close_time: sensor.bay_window_closing  # a template sensor giving "18:05"
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-cover-card/main/screenshots/card-schedule.png" alt="automatic schedule" width="420"> | <img src="https://raw.githubusercontent.com/juju35/ha-cover-card/main/screenshots/card-schedule-dark.png" alt="automatic schedule dark" width="420"> |
 
+The opening percentage and its state line centred beside the picture (`center_value: true`); the buttons keep the full width of the column:
+
+```yaml
+type: custom:cover-card
+entity: cover.living_room_bay_window
+center_value: true
+```
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-cover-card/main/screenshots/card-centered.png" alt="centred opening percentage" width="420"> | <img src="https://raw.githubusercontent.com/juju35/ha-cover-card/main/screenshots/card-centered-dark.png" alt="centred opening percentage dark" width="420"> |
+
 An unavailable cover: red chip, greyed picture, disabled buttons and slider:
 
 | Light | Dark |
