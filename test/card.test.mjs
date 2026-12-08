@@ -220,6 +220,12 @@ test("one cover: the body does not repeat the pill; a cover partly open says so,
   assert.match(css, /@container cc-card \(max-width: 200px\) \{ \.trow \.chip \{ padding: 5px; \} \.trow \.chip \.t \{ display: none; \} \}/);
 });
 
+test("center_value: the value is centred, the buttons keep the full width of the column (#62)", () => {
+  const card = newCard(cc.CoverCard, { entity: BAY, center_value: true });
+  assert.match(html(card), /<div class="info center">[\s\S]*<div class="controls">/);
+  assert.match(card.shadowRoot.innerHTML, /\.info\.center \.controls \{ align-self: stretch; \}/);
+});
+
 test("tilt: slider and buttons when supported, set_cover_tilt_position on commit", () => {
   const hass = makeHass();
   const card = newCard(cc.CoverCard, { entity: BLIND }, hass);

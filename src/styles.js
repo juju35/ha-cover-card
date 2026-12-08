@@ -119,6 +119,8 @@ export const FULL_STYLE = `
   .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .info.center { align-items: center; text-align: center; }
   .info.center .pos { width: auto; }
+  /* The buttons keep the full width of the column, centred value or not (issue #62). */
+  .info.center .controls { align-self: stretch; }
   .pos { font-size: 30px; font-weight: 400; line-height: 1; width: fit-content; }
   .pos.word { font-size: 22px; line-height: 1.1; color: var(--ink); overflow-wrap: anywhere; }
   .line { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--secondary-text-color); min-width: 0; }

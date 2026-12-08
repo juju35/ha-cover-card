@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.2 - 2026-12-08
+
+### Fixes
+- **Centred opening percentage** (`center_value`): the Down / Stop / Up buttons keep the full width of the column instead of shrinking to their text (#62).
+
 ## 1.14.1 - 2026-12-03
 
 ### Fixes
