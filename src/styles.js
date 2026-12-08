@@ -119,8 +119,6 @@ export const FULL_STYLE = `
   .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .info.center { align-items: center; text-align: center; }
   .info.center .pos { width: auto; }
-  /* The buttons keep the full width of the column, centred value or not (issue #62). */
-  .info.center .controls { align-self: stretch; }
   .pos { font-size: 30px; font-weight: 400; line-height: 1; width: fit-content; }
   .pos.word { font-size: 22px; line-height: 1.1; color: var(--ink); overflow-wrap: anywhere; }
   .line { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--secondary-text-color); min-width: 0; }
@@ -131,7 +129,8 @@ export const FULL_STYLE = `
   .pill-echo { display: none; }
   @container cc-card (max-width: 200px) { .line.pill-echo { display: flex; } .pos.pill-echo { display: block; } }
   ha-card.pill-dot .line.pill-echo { display: flex; } ha-card.pill-dot .pos.pill-echo { display: block; }
-  .controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  /* The buttons span the whole column, whether the value is centred (center_value) or not (issue #62). */
+  .controls { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; align-self: stretch; }
   .controls .btn { flex: 1 1 auto; }
   .tilt-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; font-size: 12px; color: var(--secondary-text-color); }
   .tilt-row .k { display: flex; align-items: center; gap: 4px; }
@@ -185,7 +184,7 @@ export const FULL_STYLE = `
   /* Tiles in a row stretch to the same height; the picture + value area grows and the buttons sit at the bottom,
      so the button rows line up across tiles even when one cover shows a position and another only a word. */
   .tile .info { flex: 1 1 auto; align-items: center; text-align: center; }
-  .tile .controls { flex-wrap: nowrap; align-self: stretch; margin-top: auto; }
+  .tile .controls { flex-wrap: nowrap; margin-top: auto; }
   .tile .controls .btn { flex: 1 1 0; min-height: 40px; }
   .tile .btn { background: color-mix(in srgb, var(--card-background-color, #fff) 75%, transparent); }
   .tile .btn.on { background: color-mix(in srgb, var(--cc-accent) 16%, var(--card-background-color, #fff)); }
