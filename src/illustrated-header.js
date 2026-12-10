@@ -4,7 +4,7 @@
 import { F, GUARDED, ICONS, SECURED } from "./core.js";
 import { clamp, esc, fmtPct, intlLocale, t } from "./helpers.js";
 import { SCHEDULE_KEYS, SCHEDULE_WORDS, TIME_RE, TRAVEL_MOVES, TRAVEL_TICK_MS, areaOf, classOf, dayDiff, estimate, favoritesOf, fmtTime, has, hasTilt, isMoving, isOffline, itemsOf, nameOf, numAttr, pedestrianOf, positionOf, scheduleOf, stateClass, svgIcon, tiltOf, tiltOpenness, travelTimeOf, whenOf } from "./automatic-schedule.js";
-import { AXES, SCENE_STYLE, axisOf, coverSvg } from "./pictures.js";
+import { AXES, SCENE_STYLE, axisOf, coverSvg, moveIcon } from "./pictures.js";
 import { BASE_STYLE, CONFIRM_GUARD_MS, DIALOG_STYLE, FOCUS_SELECTOR, FULL_STYLE, GROUP_ACTIONS, HOLD_MS, KEY_COMMIT_MS, MINI_STYLE, SERVICES, TARGET_MS, focusKey, isOutside, watchOutside } from "./styles.js";
 import { STRINGS } from "./i18n/strings.js";
 import { rcMorph } from "./in-place-redraw.js";
@@ -868,7 +868,7 @@ export class CoverBase extends HTMLElement {
 
   // The automatic opening and closing as two tiles: the next one in the accent color with its countdown, one already
   // past (a date and time gone by) dimmed, one turned off by its condition (an entity at off) struck through.
-  _schedule(sched, small = false) {
+  _schedule(sched, small = false, classes = []) {
     if (!sched || this._config.show_schedule === false) return "";
     const now = Date.now();
     const locale = intlLocale(this._hass, this._config);
@@ -896,7 +896,7 @@ export class CoverBase extends HTMLElement {
       const extra = x.skipped ? this._t("sch_skipped") : soon ? this._t("sch_in", { d: this._duration(mins) }) : "";
       const cls = x.skipped ? " skip" : x === next ? " next" : x.past ? " done" : "";
       const time = fmtTime(x.when, locale, this._hass.locale?.time_format);
-      return `<div class="slot${cls}"><span class="pi">${svgIcon(ICONS[`sch_${x.kind}`])}</span><span class="k"><span class="l">${head}${
+      return `<div class="slot${cls}"><span class="pi">${svgIcon(ICONS[moveIcon(`sch_${x.kind}`, classes)])}</span><span class="k"><span class="l">${head}${
         extra ? ` <span class="in">· ${esc(extra)}</span>` : ""
       }</span><b>${esc(time)}</b></span></div>`;
     });
@@ -971,7 +971,7 @@ export class CoverBase extends HTMLElement {
       const label = esc(this._t(action));
       out.push(
         `<button class="btn ${round ? "round small " : ""}${action}${on ? " on" : ""}" data-action="${action}" data-entity="${esc(item.id)}" title="${label}" aria-label="${label}"${off || (done && !on) ? " disabled" : ""}>${svgIcon(
-          ICONS[action],
+          ICONS[moveIcon(action, item.cls)],
         )}${labels && !round ? `<span>${label}</span>` : ""}</button>`,
       );
     }
@@ -1021,7 +1021,7 @@ export class CoverBase extends HTMLElement {
         if (!ids.length && !items.some((i) => i.s && has(i.s, SERVICES[action][1]))) return "";
         const label = esc(this._t(one || action === "stop" ? action : `${action}_all`));
         const on = items.some((i) => i.s?.state === (action === "open" ? "opening" : action === "close" ? "closing" : ""));
-        return `<button class="btn ${action}${on ? " on" : ""}" data-action="${action}_all" title="${label}" aria-label="${label}"${ids.length ? "" : " disabled"}>${svgIcon(ICONS[action])}<span>${label}</span></button>`;
+        return `<button class="btn ${action}${on ? " on" : ""}" data-action="${action}_all" title="${label}" aria-label="${label}"${ids.length ? "" : " disabled"}>${svgIcon(ICONS[moveIcon(action, items.map((i) => i.cls))])}<span>${label}</span></button>`;
       })
       .join("");
   }
@@ -1074,7 +1074,7 @@ export class CoverCard extends CoverBase {
     } else {
       if (c.show_controls !== false && c.show_group_controls !== false) parts.push(`<div class="group">${this._groupButtons(items)}</div>`);
       parts.push(this._favorites(items, favoritesOf(c.favorites), null));
-      parts.push(this._schedule(scheduleOf(c, null)));
+      parts.push(this._schedule(scheduleOf(c, null), false, items.map((i) => i.cls)));
       const cols = columnsOf(c);
       parts.push(
         cols > 1
@@ -1118,7 +1118,7 @@ export class CoverCard extends CoverBase {
         <div class="info${c.center_value ? " center" : ""}">${value}${controls}</div>
       </div>
       ${this._tilt(item)}
-      ${this._schedule(item.schedule)}
+      ${this._schedule(item.schedule, false, item.cls)}
       ${this._favorites([item], item.favorites, item.id)}`;
   }
 
@@ -1283,7 +1283,7 @@ export class CoverMiniCard extends CoverCard {
             <div class="sinfo clickable" role="button" tabindex="0" data-entity="${esc(item.id)}"><div class="sval">${esc(value)}</div>${stateLine}</div>
             ${buttons}
           </div>
-          ${this._schedule(item.schedule, true)}
+          ${this._schedule(item.schedule, true, item.cls)}
           ${this._favorites([item], item.favorites, item.id)}
         </div>
       </ha-card>`;
@@ -1311,7 +1311,7 @@ export class CoverMiniCard extends CoverCard {
         <div class="content">
           <div class="thumbs">${thumbs}</div>
           ${group}
-          ${this._schedule(scheduleOf(c, null), true)}
+          ${this._schedule(scheduleOf(c, null), true, items.map((i) => i.cls))}
           ${this._favorites(items, favoritesOf(c.favorites), null)}
         </div>
       </ha-card>`;

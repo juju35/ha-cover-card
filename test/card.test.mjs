@@ -967,3 +967,42 @@ test("a pergola without tilt turns its louvres with its position", () => {
   const hass = makeHass({ "cover.terrace_pergola": { current_position: 40, current_tilt_position: undefined, supported_features: 15 } });
   assert.match(html(newCard(cc.CoverCard, { entity: "cover.terrace_pergola" }, hass)), /--p:40;--t:40/);
 });
+
+test("the Open / Close icons go the way the slider and the scene go, the actions stay open / close (#64)", () => {
+  const hass = makeHass({ [BAY]: { state: "open", current_position: 40, supported_features: 15 } });
+  const { ICONS } = cc;
+  // The path of the icon of a button (data-action) or of a schedule tile in a card's markup.
+  const icon = (h, action) => h.match(new RegExp(`data-action="${action}"[^>]*>\\s*<svg[^>]*><path d="([^"]+)"`))?.[1];
+  const ways = {
+    up: [ICONS.open, ICONS.close, ["shutter", "roof_shutter", "blind", "external_blind", "shade", "garage", "garage_tilt", "garage_roller", "barrier", "door", "window", "damper", "pool", "pool_top"]],
+    down: [ICONS.close, ICONS.open, ["awning", "window_awning"]],
+    across: [ICONS.right, ICONS.left, ["gate", "pergola"]],
+    split: [ICONS.split, ICONS.join, ["curtain", "swing", "hinged"]],
+  };
+  const seen = new Set();
+  for (const [way, [open, close, classes]] of Object.entries(ways)) {
+    for (const cls of classes) {
+      seen.add(cls);
+      assert.equal(cc.moveOf(cls), way, cls);
+      for (const Card of [cc.CoverCard, cc.CoverMiniCard]) {
+        const h = html(newCard(Card, { entity: BAY, device_class: cls }, hass));
+        assert.equal(icon(h, "open"), open, `${cls} open (${Card.name})`);
+        assert.equal(icon(h, "close"), close, `${cls} close (${Card.name})`);
+      }
+    }
+  }
+  assert.deepEqual([...cc.PICTURES].filter((c) => !seen.has(c)), [], "every picture checked");
+  // Opening an awning (arrow down) still calls open_cover.
+  const card = newCard(cc.CoverCard, { entity: BAY, device_class: "awning", confirm: "never" }, hass);
+  click(card, { action: "open", entity: BAY });
+  assert.deepEqual(plain(hass.calls.at(-1).slice(0, 2)), ["cover", "open_cover"]);
+  // Group buttons: the awnings' way for a group of awnings, the plain up / down for a mixed group.
+  const group = (entities) => html(newCard(cc.CoverCard, { entities }, hass));
+  assert.equal(icon(group(["cover.terrace_awning", "cover.kitchen_window_awning"]), "open_all"), ICONS.close);
+  assert.equal(icon(group([BAY, "cover.terrace_awning"]), "open_all"), ICONS.open);
+  // The automatic schedule follows the same way.
+  const sched = html(newCard(cc.CoverCard, { entity: "cover.terrace_awning", open_time: "06:00", close_time: "21:00" }, hass));
+  const tiles = [...sched.matchAll(/class="slot[^"]*"><span class="pi"><svg[^>]*><path d="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(tiles, [ICONS.sch_close, ICONS.sch_open]);
+  assert.equal(cc.moveIcon("sch_open", []), "sch_open");
+});

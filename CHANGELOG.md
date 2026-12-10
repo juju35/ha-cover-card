@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.3 - 2026-12-10
+
+### Fixes
+- **Open / Close arrows follow the movement** (full card, mini card, group buttons and automatic schedule): an awning or a window awning, which unrolls downward, shows a down arrow on Open and an up arrow on Close, the way its slider and picture go; a sliding gate and a pergola, whose slider runs sideways, show right / left arrows; curtains, a swing gate and hinged shutters, which part from the middle, show split / join arrows. What rises keeps its up / down arrows, and the buttons still call `open_cover` / `close_cover` (#64).
+
 ## 1.14.2 - 2026-12-08
 
 ### Fixes
