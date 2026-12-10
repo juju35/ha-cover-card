@@ -1017,3 +1017,29 @@ test("charter: no filled button, neutral schedule tiles with a 10 px radius (#64
   assert.match(rule(".sched .slot"), /border-radius: 10px/);
   assert.match(rule(".item"), /border-radius: 10px/);
 });
+
+test("editor: the schema and labels are set again once the language's translations load", () => {
+  const ed = new cc.CoverCardEditor();
+  const form = { appendChild() {}, addEventListener() {} };
+  cc.document.createElement = () => form;
+  ed.appendChild = () => {};
+  ed.setConfig({ entity: BAY, language: "fr" });
+  const hass = makeHass();
+  ed.hass = hass;
+  const first = form.schema;
+  const label = form.computeLabel;
+  // A state change with nothing new: the form is left alone.
+  ed.hass = hass;
+  assert.equal(form.schema, first);
+  // The French table filled in after a first render (as when its file loads): new schema and label function.
+  const saved = cc.STRINGS.fr.class_auto;
+  cc.STRINGS.fr.class_auto = "Automatique (chargé)";
+  try {
+    ed.hass = hass;
+    assert.notEqual(form.schema, first);
+    assert.notEqual(form.computeLabel, label);
+    assert.ok(JSON.stringify(form.schema).includes("Automatique (chargé)"));
+  } finally {
+    cc.STRINGS.fr.class_auto = saved;
+  }
+});

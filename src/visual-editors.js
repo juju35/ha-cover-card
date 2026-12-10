@@ -168,10 +168,16 @@ export class CoverEditorBase extends HTMLElement {
       this._formConfig = this._config;
       this._form.data = toForm(this._config, toggles);
     }
-    const l = lang(this._hass, this._config);
-    if (this._schemaLang !== l) {
-      this._schemaLang = l;
-      this._form.schema = this._schema();
+    // The schema carries translated option labels: it is set again when they change too, e.g. once the language's
+    // translations have loaded after a first render in English, with new label and helper functions so that the
+    // field names and helpers are translated again as well.
+    const schema = this._schema();
+    const schemaKey = JSON.stringify([lang(this._hass, this._config), schema]);
+    if (this._schemaKey !== schemaKey) {
+      this._schemaKey = schemaKey;
+      this._form.computeLabel = (s) => t(this._hass, this._config, `e_${s.name}`);
+      this._form.computeHelper = (s) => (STRINGS.en[`h_${s.name}`] ? t(this._hass, this._config, `h_${s.name}`) : undefined);
+      this._form.schema = schema;
     }
   }
 }
