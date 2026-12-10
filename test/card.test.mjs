@@ -1006,3 +1006,14 @@ test("the Open / Close icons go the way the slider and the scene go, the actions
   assert.deepEqual(tiles, [ICONS.sch_close, ICONS.sch_open]);
   assert.equal(cc.moveIcon("sch_open", []), "sch_open");
 });
+
+test("charter: no filled button, neutral schedule tiles with a 10 px radius (#64 follow-up)", () => {
+  const css = newCard(cc.CoverCard, { entity: BAY, close_time: "18:00" }).shadowRoot.innerHTML;
+  const rule = (sel) => css.match(new RegExp(`(?:^|[}\\s])${sel.replace(/[.()]/g, "\\$&")} \\{([^}]*)\\}`))?.[1] ?? "";
+  assert.match(rule(".btn"), /background: transparent/);
+  assert.match(rule(".btn"), /border: 1px solid/);
+  for (const sel of [".btn.primary, .btn.on", ".item .btn", ".tile .btn"]) assert.doesNotMatch(rule(sel), /background/, sel);
+  assert.doesNotMatch(rule(".sched .slot.next"), /background/);
+  assert.match(rule(".sched .slot"), /border-radius: 10px/);
+  assert.match(rule(".item"), /border-radius: 10px/);
+});

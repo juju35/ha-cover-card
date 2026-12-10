@@ -47,14 +47,15 @@ export const BASE_STYLE = `
   .name { font-size: 16px; font-weight: 500; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sub { font-size: 12px; line-height: 1.2; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .warning { padding: 16px; color: color-mix(in srgb, var(--cc-warn) 40%, var(--primary-text-color, #212121)); }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; cursor: pointer; font: inherit; font-size: 13px;
-         font-weight: 500; padding: 6px 12px; border-radius: 18px; background: var(--secondary-background-color, rgba(127,127,127,.12));
+  /* No filled button (ha-* charter): an outline on a see-through face, the icon in the accent color for the active one. */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font: inherit; font-size: 13px;
+         font-weight: 500; padding: 6px 12px; border-radius: 18px; box-sizing: border-box; background: transparent;
+         border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent);
          color: var(--primary-text-color); min-width: 0; }
   .btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .btn:not(:disabled):hover { background: color-mix(in srgb, var(--cc-accent) 12%, var(--secondary-background-color, rgba(127,127,127,.12))); }
-  .btn.primary, .btn.on { background: color-mix(in srgb, var(--cc-accent) 16%, transparent); color: color-mix(in srgb, var(--cc-accent) 40%, var(--primary-text-color, #212121)); }
+  .btn:not(:disabled):hover { background: color-mix(in srgb, var(--cc-accent) 8%, transparent); border-color: color-mix(in srgb, var(--cc-accent) 40%, transparent); }
+  .btn.primary, .btn.on { border-color: color-mix(in srgb, var(--cc-accent) 60%, transparent); color: color-mix(in srgb, var(--cc-accent) 40%, var(--primary-text-color, #212121)); }
   .btn.primary .icon, .btn.on .icon { color: var(--cc-accent); }
-  .btn.primary:not(:disabled):hover, .btn.on:not(:disabled):hover { background: color-mix(in srgb, var(--cc-accent) 24%, transparent); }
   .btn .icon { width: 18px; height: 18px; }
   .btn.round { width: 36px; height: 36px; padding: 0; border-radius: 50%; flex: none; }
   .btn.small { width: 30px; height: 30px; }
@@ -77,15 +78,16 @@ export const BASE_STYLE = `
   .favs .btn .icon { width: 16px; height: 16px; color: var(--secondary-text-color); }
   .favs .btn.on .icon { color: var(--cc-accent); }
   .sched { display: flex; flex-wrap: wrap; gap: 8px; }
-  .sched .slot { flex: 1 1 0; min-width: 130px; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 12px;
+  .sched .slot { flex: 1 1 0; min-width: 130px; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px;
                  background: var(--secondary-background-color, rgba(127,127,127,.12)); font-size: 12px; color: var(--secondary-text-color); }
   .sched .k { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
   .sched .l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sched b { font-size: 15px; font-weight: 600; color: var(--primary-text-color); font-variant-numeric: tabular-nums; }
+  /* Neutral tiles (tile B): the next one shows by its accent badge and countdown line, the others by a grey badge. */
   .sched .pi { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center;
-               background: color-mix(in srgb, var(--cc-accent) 14%, transparent); color: var(--cc-accent); }
+               background: color-mix(in srgb, var(--cc-idle) 16%, transparent); color: var(--cc-idle); }
   .sched .pi .icon { width: 16px; height: 16px; }
-  .sched .slot.next { background: color-mix(in srgb, var(--cc-accent) 12%, transparent); }
+  .sched .slot.next .pi { background: color-mix(in srgb, var(--cc-accent) 14%, transparent); color: var(--cc-accent); }
   .sched .slot.next .in { color: var(--cc-accent); font-weight: 500; }
   .sched .slot.done { opacity: .6; }
   .sched .slot.skip b { text-decoration: line-through; color: var(--secondary-text-color); font-weight: 500; }
@@ -150,7 +152,7 @@ export const FULL_STYLE = `
   .group { display: flex; flex-wrap: wrap; gap: 6px; }
   .group .btn { flex: 1 1 auto; }
   .items { display: flex; flex-direction: column; gap: 8px; }
-  .item { border-radius: 12px; background: var(--secondary-background-color, rgba(127,127,127,.08)); padding: 6px 6px 6px 8px; display: flex; flex-direction: column; gap: 10px; }
+  .item { border-radius: 10px; background: var(--secondary-background-color, rgba(127,127,127,.08)); padding: 6px 6px 6px 8px; display: flex; flex-direction: column; gap: 10px; }
   .item-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .toggle { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; cursor: pointer; user-select: none; }
   .toggle .mbadge { width: 32px; height: 32px; border-radius: 50%; flex: none; display: grid; place-items: center;
@@ -167,8 +169,7 @@ export const FULL_STYLE = `
   .item-ctrl .btn.round.small .icon { width: 18px; height: 18px; }
   .item .hero, .item .tilt-row, .item .favs { padding: 0 4px 4px 0; }
   .item .hero { padding-left: 8px; gap: 18px; }
-  .item .btn { background: color-mix(in srgb, var(--card-background-color, #fff) 75%, transparent); }
-  .item .btn.on { background: color-mix(in srgb, var(--cc-accent) 16%, var(--card-background-color, #fff)); }
+
   /* columns: 2 or 3, a grid of unfolded tiles. Each tile is the container of the width queries below, so that a
      narrow tile hides the button labels and the tilt buttons the way a narrow card does. */
   .items.grid { display: grid; grid-template-columns: repeat(var(--cc-columns, 2), minmax(0, 1fr)); gap: 8px; }
@@ -186,8 +187,7 @@ export const FULL_STYLE = `
   .tile .info { flex: 1 1 auto; align-items: center; text-align: center; }
   .tile .controls { flex-wrap: nowrap; margin-top: auto; }
   .tile .controls .btn { flex: 1 1 0; min-height: 40px; }
-  .tile .btn { background: color-mix(in srgb, var(--card-background-color, #fff) 75%, transparent); }
-  .tile .btn.on { background: color-mix(in srgb, var(--cc-accent) 16%, var(--card-background-color, #fff)); }
+
   /* Narrow card: the buttons keep their icons, the picture shrinks. */
   @container (max-width: 330px) {
     .controls .btn span, .group .btn span { display: none; }
