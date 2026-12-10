@@ -47,9 +47,10 @@ export const BASE_STYLE = `
   .name { font-size: 16px; font-weight: 500; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sub { font-size: 12px; line-height: 1.2; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .warning { padding: 16px; color: color-mix(in srgb, var(--cc-warn) 40%, var(--primary-text-color, #212121)); }
-  /* No filled button (ha-* charter): an outline on a see-through face, the icon in the accent color for the active one. */
+  /* No filled button (ha-* charter): an outline on a see-through face, the icon in the accent color for the active one;
+     the padding is 1 px less than before the outline, so the buttons keep their size. */
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font: inherit; font-size: 13px;
-         font-weight: 500; padding: 6px 12px; border-radius: 18px; box-sizing: border-box; background: transparent;
+         font-weight: 500; padding: 5px 11px; border-radius: 18px; box-sizing: border-box; background: transparent;
          border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent);
          color: var(--primary-text-color); min-width: 0; }
   .btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -74,7 +75,7 @@ export const BASE_STYLE = `
   .visual[data-axis="across"] { cursor: ew-resize; touch-action: pan-y; }
   .visual[aria-disabled="true"] { cursor: default; }
   .favs { display: flex; flex-wrap: wrap; gap: 6px; }
-  .favs .btn { font-weight: 400; padding: 5px 12px 5px 8px; }
+  .favs .btn { font-weight: 400; padding: 4px 11px 4px 7px; }
   .favs .btn .icon { width: 16px; height: 16px; color: var(--secondary-text-color); }
   .favs .btn.on .icon { color: var(--cc-accent); }
   .sched { display: flex; flex-wrap: wrap; gap: 8px; }
