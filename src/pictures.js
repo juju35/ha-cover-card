@@ -244,6 +244,24 @@ export const AXES = {
 export const ACROSS = new Set(["curtain", "gate", "swing", "hinged", "pergola"]);
 export const DOWN = new Set(["awning", "window_awning"]);
 export const axisOf = (cls) => (ACROSS.has(cls) ? "across" : DOWN.has(cls) ? "down" : "up");
+// Icons of the Open / Close buttons and of the automatic schedule, the way the slider's knob and the moving edge go
+// when the cover opens: up for what rises, down for the awnings, which unroll downward, right along the rail for a
+// sliding gate and a pergola, and parting from the middle for what opens both ways at once (curtains, swing gate,
+// hinged shutters). The actions stay open_cover / close_cover whatever the icon.
+export const SPLIT = new Set(["curtain", "swing", "hinged"]);
+export const MOVE_ICONS = {
+  up: { open: "open", close: "close", sch_open: "sch_open", sch_close: "sch_close" },
+  down: { open: "close", close: "open", sch_open: "sch_close", sch_close: "sch_open" },
+  across: { open: "right", close: "left", sch_open: "sch_right", sch_close: "sch_left" },
+  split: { open: "split", close: "join", sch_open: "split", sch_close: "join" },
+};
+export const moveOf = (cls) => (SPLIT.has(cls) ? "split" : axisOf(cls));
+// The icon (key of ICONS) of `action` (open, close, sch_open, sch_close) for covers of these classes: theirs when they
+// all move the same way, the plain up / down ones for a mixed group.
+export const moveIcon = (action, classes) => {
+  const ways = new Set([].concat(classes).map(moveOf));
+  return MOVE_ICONS[ways.size === 1 ? [...ways][0] : "up"][action] ?? action;
+};
 // Where position `p` lies along the rail of `axis`, in viewBox units.
 export const railAt = (axis, p) => {
   const a = AXES[axis];
