@@ -972,7 +972,7 @@ export class CoverBase extends HTMLElement {
       const label = esc(this._t(action));
       out.push(
         `<button class="btn ${round ? "round small " : ""}${action}${on ? " on" : ""}" data-action="${action}" data-entity="${esc(item.id)}" title="${label}" aria-label="${label}"${off || (done && !on) ? " disabled" : ""}>${svgIcon(
-          ICONS[moveIcon(action, item.cls)],
+          ICONS[buttonIcon(action, [item])],
         )}${labels && !round ? `<span>${label}</span>` : ""}</button>`,
       );
     }
@@ -1022,7 +1022,7 @@ export class CoverBase extends HTMLElement {
         if (!ids.length && !items.some((i) => i.s && has(i.s, SERVICES[action][1]))) return "";
         const label = esc(this._t(one || action === "stop" ? action : `${action}_all`));
         const on = items.some((i) => i.s?.state === (action === "open" ? "opening" : action === "close" ? "closing" : ""));
-        return `<button class="btn ${action}${on ? " on" : ""}" data-action="${action}_all" title="${label}" aria-label="${label}"${ids.length ? "" : " disabled"}>${svgIcon(ICONS[moveIcon(action, items.map((i) => i.cls))])}<span>${label}</span></button>`;
+        return `<button class="btn ${action}${on ? " on" : ""}" data-action="${action}_all" title="${label}" aria-label="${label}"${ids.length ? "" : " disabled"}>${svgIcon(ICONS[buttonIcon(action, items)])}<span>${label}</span></button>`;
       })
       .join("");
   }
@@ -1317,4 +1317,11 @@ export class CoverMiniCard extends CoverCard {
         </div>
       </ha-card>`;
   }
+}
+
+// #67: mirror the arrows only for an inverted awning or an entire group of them.
+// Keep the original action for the service, label and disabled state.
+function buttonIcon(action, items) {
+  const inverted = items.length && items.every((item) => item.invert && axisOf(item.cls) === "down");
+  return moveIcon(action, inverted ? [] : items.map((item) => item.cls));
 }

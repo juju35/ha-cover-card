@@ -1000,6 +1000,18 @@ test("the Open / Close icons go the way the slider and the scene go, the actions
   const group = (entities) => html(newCard(cc.CoverCard, { entities }, hass));
   assert.equal(icon(group(["cover.terrace_awning", "cover.kitchen_window_awning"]), "open_all"), ICONS.close);
   assert.equal(icon(group([BAY, "cover.terrace_awning"]), "open_all"), ICONS.open);
+  // #67: the buttons of inverted awnings, including a homogeneous group.
+  for (const Card of [cc.CoverCard, cc.CoverMiniCard]) {
+    const inverted = newCard(Card, { entity: BAY, device_class: "awning", invert: true, confirm: "never" }, hass);
+    assert.equal(icon(html(inverted), "open"), ICONS.open);
+    assert.equal(icon(html(inverted), "close"), ICONS.close);
+    click(inverted, { action: "close", entity: BAY });
+    assert.deepEqual(plain(hass.calls.at(-1).slice(0, 2)), ["cover", "close_cover"]);
+  }
+  const awnings = ["cover.terrace_awning", "cover.kitchen_window_awning"].map((entity) => ({ entity, invert: true }));
+  assert.equal(icon(group(awnings), "open_all"), ICONS.open);
+  assert.equal(icon(group(awnings), "close_all"), ICONS.close);
+  assert.equal(icon(group([awnings[0], "cover.kitchen_window_awning"]), "open_all"), ICONS.close);
   // The automatic schedule follows the same way.
   const sched = html(newCard(cc.CoverCard, { entity: "cover.terrace_awning", open_time: "06:00", close_time: "21:00" }, hass));
   const tiles = [...sched.matchAll(/class="slot[^"]*"><span class="pi"><svg[^>]*><path d="([^"]+)"/g)].map((m) => m[1]);
