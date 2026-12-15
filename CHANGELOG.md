@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.14.5 - 2026-12-15
+
+### Fixes
+- Mirror Open and Close for inverted awnings on both cards and homogeneous groups. Keep service calls unchanged.
+
 ## 1.14.4 - 2026-12-10
 
 ### Fixes
