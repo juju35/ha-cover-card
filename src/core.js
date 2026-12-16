@@ -15,7 +15,7 @@ export const F = { OPEN: 1, CLOSE: 2, SET_POSITION: 4, STOP: 8, OPEN_TILT: 16, C
 export const TILT_FEATURES = F.OPEN_TILT | F.CLOSE_TILT | F.STOP_TILT | F.SET_TILT_POSITION;
 
 // Device classes of the cover domain; a cover without one is drawn as a roller shutter.
-export const CLASSES = ["shutter", "blind", "shade", "curtain", "awning", "garage", "gate", "door", "sliding_window", "window", "damper"];
+export const CLASSES = ["shutter", "blind", "shade", "curtain", "awning", "garage", "gate", "door", "window", "damper"];
 // Open is worth a warning for these (an open garage door, gate, door or window), not for a shutter or a blind.
 // The pictures the card draws: the device classes, and pictures found by the cover's name (or forced by
 // `device_class`): hinged shutters, whose two leaves fold out on their hinges where a roller shutter rolls up; a roof
@@ -49,7 +49,7 @@ export const PICTURES = [
   "pool",
   "pool_top",
 ];
-export const GUARDED = new Set(["garage", "garage_tilt", "garage_roller", "gate", "swing", "barrier", "door", "window", "pool", "pool_top"]);
+export const GUARDED = new Set(["garage", "garage_tilt", "garage_roller", "gate", "swing", "barrier", "door", "sliding_window", "window", "pool", "pool_top"]);
 // Moving these lets someone in or closes on someone: unless `confirm` says otherwise, opening, closing or setting
 // their position asks first.
 export const SECURED = new Set(["garage", "garage_tilt", "garage_roller", "gate", "swing", "barrier", "door", "sliding_window"]);

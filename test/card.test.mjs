@@ -953,6 +953,7 @@ test("roof window shutters, external blinds, garage door kinds and pool covers a
   // The new garage doors ask before moving; an open garage door or pool cover is a warning.
   for (const pic of ["garage_tilt", "garage_roller"]) assert.ok(cc.SECURED.has(pic), pic);
   assert.equal(cc.stateClass({ state: "open" }, "pool"), "warn");
+  assert.equal(cc.stateClass({ state: "open" }, "sliding_window"), "warn");
   const drawn = (entity, extra = {}) => html(newCard(cc.CoverCard, { entity, ...extra }));
   assert.match(drawn("cover.up_and_over_door"), /class="scene garage_tilt"/);
   assert.match(drawn("cover.workshop_roller_door"), /class="scene garage_roller"[\s\S]*--p:60/);
