@@ -41,6 +41,7 @@ export default {
   c_hinged: "Obloane",
   c_pergola: "Pergolă",
   c_door: "Ușă",
+  c_sliding_window: "Ușă glisantă din sticlă",
   c_window: "Fereastră",
   c_damper: "Clapetă",
   c_garage_tilt: "Ușă de garaj basculantă",

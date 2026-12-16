@@ -953,12 +953,18 @@ test("roof window shutters, external blinds, garage door kinds and pool covers a
   // The new garage doors ask before moving; an open garage door or pool cover is a warning.
   for (const pic of ["garage_tilt", "garage_roller"]) assert.ok(cc.SECURED.has(pic), pic);
   assert.equal(cc.stateClass({ state: "open" }, "pool"), "warn");
+  assert.equal(cc.stateClass({ state: "open" }, "sliding_window"), "warn");
   const drawn = (entity, extra = {}) => html(newCard(cc.CoverCard, { entity, ...extra }));
   assert.match(drawn("cover.up_and_over_door"), /class="scene garage_tilt"/);
   assert.match(drawn("cover.workshop_roller_door"), /class="scene garage_roller"[\s\S]*--p:60/);
   assert.match(drawn("cover.attic_roof_shutter"), /class="scene roof_shutter"[\s\S]*data-axis="up"/);
   assert.match(drawn("cover.office_external_blind"), /class="scene external_blind"[\s\S]*class="sun"/);
   assert.match(drawn("cover.office_external_blind"), /--p:25;--t:60/);
+  const sliding = drawn(BAY, { device_class: "sliding_window" });
+  assert.match(sliding, /class="scene sliding_window"/);
+  assert.match(sliding, /class="slide-left"/);
+  assert.match(sliding, /class="slide-right"/);
+  assert.match(sliding, /data-axis="across"/);
   assert.match(drawn("cover.pool_cover"), /class="scene pool"[\s\S]*clip-path="url\(#/);
   assert.match(drawn("cover.pool_cover", { device_class: "pool_top" }), /class="scene pool_top"/);
 });
@@ -977,7 +983,7 @@ test("the Open / Close icons go the way the slider and the scene go, the actions
     up: [ICONS.open, ICONS.close, ["shutter", "roof_shutter", "blind", "external_blind", "shade", "garage", "garage_tilt", "garage_roller", "barrier", "door", "window", "damper", "pool", "pool_top"]],
     down: [ICONS.close, ICONS.open, ["awning", "window_awning"]],
     across: [ICONS.right, ICONS.left, ["gate", "pergola"]],
-    split: [ICONS.split, ICONS.join, ["curtain", "swing", "hinged"]],
+    split: [ICONS.split, ICONS.join, ["curtain", "swing", "hinged", "sliding_window"]],
   };
   const seen = new Set();
   for (const [way, [open, close, classes]] of Object.entries(ways)) {

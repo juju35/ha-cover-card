@@ -41,6 +41,7 @@ export default {
   c_hinged: "Contraventanas",
   c_pergola: "Pérgola",
   c_door: "Puerta",
+  c_sliding_window: "Puerta corredera de cristal",
   c_window: "Ventana",
   c_damper: "Compuerta",
   c_garage_tilt: "Puerta de garaje basculante",

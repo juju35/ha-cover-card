@@ -41,6 +41,7 @@ export default {
   c_hinged: "Volets battants",
   c_pergola: "Pergola",
   c_door: "Porte",
+  c_sliding_window: "Baie vitrée coulissante",
   c_window: "Fenêtre",
   c_damper: "Clapet",
   c_garage_tilt: "Porte de garage basculante",

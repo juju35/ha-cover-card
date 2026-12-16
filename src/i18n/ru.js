@@ -41,6 +41,7 @@ export default {
   c_hinged: "Ставни",
   c_pergola: "Пергола",
   c_door: "Дверь",
+  c_sliding_window: "Раздвижная стеклянная дверь",
   c_window: "Окно",
   c_damper: "Заслонка",
   c_garage_tilt: "Подъёмно-поворотные ворота",

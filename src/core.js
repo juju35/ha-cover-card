@@ -43,15 +43,16 @@ export const PICTURES = [
   "swing",
   "barrier",
   "door",
+  "sliding_window",
   "window",
   "damper",
   "pool",
   "pool_top",
 ];
-export const GUARDED = new Set(["garage", "garage_tilt", "garage_roller", "gate", "swing", "barrier", "door", "window", "pool", "pool_top"]);
+export const GUARDED = new Set(["garage", "garage_tilt", "garage_roller", "gate", "swing", "barrier", "door", "sliding_window", "window", "pool", "pool_top"]);
 // Moving these lets someone in or closes on someone: unless `confirm` says otherwise, opening, closing or setting
 // their position asks first.
-export const SECURED = new Set(["garage", "garage_tilt", "garage_roller", "gate", "swing", "barrier", "door"]);
+export const SECURED = new Set(["garage", "garage_tilt", "garage_roller", "gate", "swing", "barrier", "door", "sliding_window"]);
 // Gates whose pedestrian opening the card looks for on their device.
 export const GATES = new Set(["gate", "swing"]);
 
@@ -136,6 +137,7 @@ ICONS.external_blind = ICONS.blind;
 ICONS.pool = Array(2).fill(
   "M2,15C3.67,14.25 5.33,13.5 7,13.17V5A3,3 0 0,1 10,2C11.31,2 12.42,2.83 12.83,4H10A1,1 0 0,0 9,5V6H14V5A3,3 0 0,1 17,2C18.31,2 19.42,2.83 19.83,4H17A1,1 0 0,0 16,5V14.94C18,14.62 20,13 22,13V15C19.78,15 17.56,17 15.33,17C13.11,17 10.89,15 8.67,15C6.44,15 4.22,16 2,17V15M14,8H9V10H14V8M14,12H9V13C10.67,13.16 12.33,14.31 14,14.79V12M2,19C4.22,18 6.44,17 8.67,17C10.89,17 13.11,19 15.33,19C17.56,19 19.78,17 22,17V19C19.78,19 17.56,21 15.33,21C13.11,21 10.89,19 8.67,19C6.44,19 4.22,20 2,21V19Z",
 );
+ICONS.sliding_window = ICONS.window;
 ICONS.pool_top = ICONS.pool;
 ICONS.barrier = [
   "M20,9H8.22C7.11,7.77 5.21,7.68 4,8.8C3.36,9.36 3,10.16 3,11V20A1,1 0 0,0 2,21V22H10V21A1,1 0 0,0 9,20V13H20A2,2 0 0,0 22,11A2,2 0 0,0 20,9M6,12.5A1.5,1.5 0 0,1 4.5,11A1.5,1.5 0 0,1 6,9.5A1.5,1.5 0 0,1 7.5,11A1.5,1.5 0 0,1 6,12.5M10.5,12L9,10H10.5L12,12H10.5M14.5,12L13,10H14.5L16,12H14.5M18.5,12L17,10H18.5L20,12H18.5Z",

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.0 - 2026-12-16
+
+### Features
+- Sliding glass door picture with two moving centre panels and a horizontal slider (#69).
+
 ## 1.14.5 - 2026-12-15
 
 ### Fixes

@@ -41,6 +41,7 @@ export default {
   c_hinged: "Okenice",
   c_pergola: "Pergola",
   c_door: "Dveře",
+  c_sliding_window: "Posuvné prosklené dveře",
   c_window: "Okno",
   c_damper: "Klapka",
   c_garage_tilt: "Výklopná garážová vrata",

@@ -41,6 +41,7 @@ export default {
   c_hinged: "Hinged shutters",
   c_pergola: "Pergola",
   c_door: "Door",
+  c_sliding_window: "Sliding glass door",
   c_window: "Window",
   c_damper: "Damper",
   c_garage_tilt: "Up-and-over garage door",

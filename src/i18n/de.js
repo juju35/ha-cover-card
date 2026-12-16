@@ -41,6 +41,7 @@ export default {
   c_hinged: "Klappläden",
   c_pergola: "Pergola",
   c_door: "Tür",
+  c_sliding_window: "Glasschiebetür",
   c_window: "Fenster",
   c_damper: "Klappe",
   c_garage_tilt: "Schwingtor",

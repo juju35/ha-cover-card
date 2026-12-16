@@ -41,6 +41,7 @@ export default {
   c_hinged: "Slēģi",
   c_pergola: "Pergola",
   c_door: "Durvis",
+  c_sliding_window: "Bīdāmas stikla durvis",
   c_window: "Logs",
   c_damper: "Vārsts",
   c_garage_tilt: "Paceļami pagriežami garāžas vārti",

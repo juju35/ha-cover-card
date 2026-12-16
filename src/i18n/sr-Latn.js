@@ -41,6 +41,7 @@ export default {
   c_hinged: "Kapci",
   c_pergola: "Pergola",
   c_door: "Vrata",
+  c_sliding_window: "Klizna staklena vrata",
   c_window: "Prozor",
   c_damper: "Klapna",
   c_garage_tilt: "Podizno-kipna garažna vrata",
