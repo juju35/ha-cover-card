@@ -41,6 +41,7 @@ export default {
   c_hinged: "Luiken",
   c_pergola: "Pergola",
   c_door: "Deur",
+  c_sliding_window: "Glazen schuifdeur",
   c_window: "Raam",
   c_damper: "Klep",
   c_garage_tilt: "Kanteldeur",

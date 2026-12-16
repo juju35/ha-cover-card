@@ -41,6 +41,7 @@ export default {
   c_hinged: "Skodder",
   c_pergola: "Pergola",
   c_door: "Dør",
+  c_sliding_window: "Skydedør i glas",
   c_window: "Vindue",
   c_damper: "Spjæld",
   c_garage_tilt: "Vippeport",

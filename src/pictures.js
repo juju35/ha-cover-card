@@ -217,6 +217,16 @@ export const SCENES = {
       <rect x="31" y="68" width="38" height="36" rx="2" fill="none" stroke="#7a5238" stroke-width="1.4"/>
       <circle cx="67" cy="64" r="2.6" fill="url(#${u}m)"/></g></g>
     ${lamp(50, 8)}<path d="M8 112H92" stroke="#b9bfc6" stroke-width="2"/>`,
+  sliding_window: (u) => {
+    const pane = (x, cls = "") => `<g class="${cls}"><rect x="${x}" y="22" width="21" height="74" fill="url(#${u}g)" stroke="#404854" stroke-width="2.6"/>
+      <path d="M${x+2} 51l17 -17v6l-17 17z M${x+2} 61l17 -17v2l-17 17z" fill="#fff" opacity=".55"/>
+      <path d="M${x+1} 94h19" stroke="#707981"/></g>`;
+    return `<rect x="5" y="17" width="90" height="83" rx="1" fill="#39424c"/>
+      <rect x="8" y="21" width="84" height="76" fill="#f3f9fe"/>
+      ${pane(8)}${pane(71)}${pane(29,"slide-left")}${pane(50,"slide-right")}
+      <path d="M4 15h92v5H4z M3 99h94v2H3z" fill="#515966"/>
+      <path d="M45 59H36l3 -3m-3 3l3 3M55 59h9l-3 -3m3 3l-3 3" fill="none" stroke="#74869a" stroke-width="1.2" stroke-linecap="round"/>`;
+  },
   // Roof window in the tiles: the sash tilts out from its top hinge, showing the opening under it.
   window: (u) => `<rect x="0" y="4" width="100" height="112" rx="4" fill="#b5654a"/>
     <path d="${range(7, (i) => `M0 ${18 + i * 15}H100`)}" stroke="#94503a" stroke-width="2"/>
@@ -241,14 +251,14 @@ export const AXES = {
   down: { from: 20, len: 54, open: 1 },
   across: { from: 14, len: 72, open: 1 },
 };
-export const ACROSS = new Set(["curtain", "gate", "swing", "hinged", "pergola"]);
+export const ACROSS = new Set(["sliding_window", "curtain", "gate", "swing", "hinged", "pergola"]);
 export const DOWN = new Set(["awning", "window_awning"]);
 export const axisOf = (cls) => (ACROSS.has(cls) ? "across" : DOWN.has(cls) ? "down" : "up");
 // Icons of the Open / Close buttons and of the automatic schedule, the way the slider's knob and the moving edge go
 // when the cover opens: up for what rises, down for the awnings, which unroll downward, right along the rail for a
 // sliding gate and a pergola, and parting from the middle for what opens both ways at once (curtains, swing gate,
 // hinged shutters). The actions stay open_cover / close_cover whatever the icon.
-export const SPLIT = new Set(["curtain", "swing", "hinged"]);
+export const SPLIT = new Set(["sliding_window", "curtain", "swing", "hinged"]);
 export const MOVE_ICONS = {
   up: { open: "open", close: "close", sch_open: "sch_open", sch_close: "sch_close" },
   down: { open: "close", close: "open", sch_open: "sch_close", sch_close: "sch_open" },
@@ -338,7 +348,9 @@ export const SCENE_STYLE = `
   .target { fill: var(--cc-accent); }
   .knob { transform-box: view-box; transform: translateY(calc((100 - var(--p)) * 0.88px)); }
   .awning .knob, .window_awning .knob { transform: translateY(calc(var(--p) * 0.54px)); }
-  .curtain .knob, .gate .knob, .swing .knob, .hinged .knob, .pergola .knob { transform: translateX(calc(var(--p) * 0.72px)); }
+  .sliding_window .slide-left { transform: translateX(calc(var(--p) * -0.21px)); }
+  .sliding_window .slide-right { transform: translateX(calc(var(--p) * 0.21px)); }
+  .sliding_window .knob, .curtain .knob, .gate .knob, .swing .knob, .hinged .knob, .pergola .knob { transform: translateX(calc(var(--p) * 0.72px)); }
   .handle { fill: var(--card-background-color, #fff); stroke: var(--c, var(--cc-accent)); stroke-width: 2.4; }
   /* Moving: the slats roll and the edge steps toward where the cover goes, the bottom bar, folds and valance sway,
      the warning lamps blink, the air flows and the knob pulses. */

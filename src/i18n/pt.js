@@ -41,6 +41,7 @@ export default {
   c_hinged: "Portadas",
   c_pergola: "Pérgola",
   c_door: "Porta",
+  c_sliding_window: "Porta de vidro deslizante",
   c_window: "Janela",
   c_damper: "Registo",
   c_garage_tilt: "Porta de garagem basculante",

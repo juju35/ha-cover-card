@@ -41,6 +41,7 @@ export default {
   c_hinged: "Persiane a battente",
   c_pergola: "Pergola",
   c_door: "Porta",
+  c_sliding_window: "Porta scorrevole in vetro",
   c_window: "Finestra",
   c_damper: "Serranda",
   c_garage_tilt: "Porta basculante",

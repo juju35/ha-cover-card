@@ -41,6 +41,7 @@ export default {
   c_hinged: "Okiennice",
   c_pergola: "Pergola",
   c_door: "Drzwi",
+  c_sliding_window: "Przesuwne drzwi szklane",
   c_window: "Okno",
   c_damper: "Przepustnica",
   c_garage_tilt: "Brama uchylna",

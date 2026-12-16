@@ -41,6 +41,7 @@ export default {
   c_hinged: "Polkna",
   c_pergola: "Pergola",
   c_door: "Vrata",
+  c_sliding_window: "Drsna steklena vrata",
   c_window: "Okno",
   c_damper: "Loputa",
   c_garage_tilt: "Dvižno-nagibna garažna vrata",

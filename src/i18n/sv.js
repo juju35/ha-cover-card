@@ -41,6 +41,7 @@ export default {
   c_hinged: "Fönsterluckor",
   c_pergola: "Pergola",
   c_door: "Dörr",
+  c_sliding_window: "Skjutdörr i glas",
   c_window: "Fönster",
   c_damper: "Spjäll",
   c_garage_tilt: "Vipport",

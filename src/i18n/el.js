@@ -41,6 +41,7 @@ export default {
   c_hinged: "Παντζούρια",
   c_pergola: "Πέργκολα",
   c_door: "Πόρτα",
+  c_sliding_window: "Συρόμενη τζαμαρία",
   c_window: "Παράθυρο",
   c_damper: "Διάφραγμα",
   c_garage_tilt: "Ανακλινόμενη γκαραζόπορτα",

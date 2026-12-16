@@ -41,6 +41,7 @@ export default {
   c_hinged: "Віконниці",
   c_pergola: "Пергола",
   c_door: "Двері",
+  c_sliding_window: "Розсувні скляні двері",
   c_window: "Вікно",
   c_damper: "Заслінка",
   c_garage_tilt: "Підйомно-поворотні ворота",

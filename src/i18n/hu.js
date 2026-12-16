@@ -41,6 +41,7 @@ export default {
   c_hinged: "Zsalugáterek",
   c_pergola: "Pergola",
   c_door: "Ajtó",
+  c_sliding_window: "Üveg tolóajtó",
   c_window: "Ablak",
   c_damper: "Csappantyú",
   c_garage_tilt: "Billenő garázskapu",
