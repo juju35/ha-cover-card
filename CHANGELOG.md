@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.16.0 - 2026-12-22
+
+### Features
+- The illustrated header shows the place around the covers: a room for blinds and curtains, a facade with its flowered window for shutters and awnings, a drive for garage doors, a walled garden for gates, a car park for a barrier, a terrace for a pergola, a tiled roof for roof windows, a garden with its parasol for a pool, a duct for a damper. The covers keep their own pictures, positions and animations, in front.
+- The place fades in right of the text, whatever the length of the title and the width of the card.
+
 ## 1.15.0 - 2026-12-16
 
 ### Features

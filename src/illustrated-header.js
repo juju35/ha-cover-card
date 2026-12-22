@@ -1,11 +1,12 @@
 // ---------------------------------------------------------------------------
-// Illustrated header ("banner"): 90 px, a facade wall, the covers' own pictures, a pavement strip
+// Illustrated header ("banner"): 90 px, the place around the covers, their own pictures, a ground strip
 // ---------------------------------------------------------------------------
 import { F, GUARDED, ICONS, SECURED } from "./core.js";
 import { clamp, esc, fmtPct, intlLocale, t } from "./helpers.js";
 import { SCHEDULE_KEYS, SCHEDULE_WORDS, TIME_RE, TRAVEL_MOVES, TRAVEL_TICK_MS, areaOf, classOf, dayDiff, estimate, favoritesOf, fmtTime, has, hasTilt, isMoving, isOffline, itemsOf, nameOf, numAttr, pedestrianOf, positionOf, scheduleOf, stateClass, svgIcon, tiltOf, tiltOpenness, travelTimeOf, whenOf } from "./automatic-schedule.js";
 import { AXES, SCENE_STYLE, axisOf, coverSvg, moveIcon } from "./pictures.js";
 import { BASE_STYLE, CONFIRM_GUARD_MS, DIALOG_STYLE, FOCUS_SELECTOR, FULL_STYLE, GROUP_ACTIONS, HOLD_MS, KEY_COMMIT_MS, MINI_STYLE, SERVICES, TARGET_MS, focusKey, isOutside, watchOutside } from "./styles.js";
+import { OPEN_AIR, fitScene, placeOf, placeSvg } from "./scene.js";
 import { STRINGS } from "./i18n/strings.js";
 import { rcMorph } from "./in-place-redraw.js";
 
@@ -30,21 +31,31 @@ export const isNight = (hass, config) => {
   return Boolean(hass?.themes?.darkMode);
 };
 
-// A potted plant against the wall, standing on the pavement.
+// A potted plant against the wall, standing on the ground strip (a room or a facade).
 export const PLANT = `<svg class="plant" viewBox="0 0 18 30" aria-hidden="true"><path class="leaf" d="M9 20C3 18 1 11 3 6c3 3 5 7 6 12 1-6 3-11 7-14 1 6-1 13-7 16Z"/><rect class="pot" x="2" y="19" width="14" height="11" rx="1"/><rect class="rim" x="1" y="18" width="16" height="3" rx="1"/></svg>`;
 
-// The banner: wall colour and siding at the left fading in under the pictures, text colours, state-colored icon,
+// The banner: the wall, or the sky, of the place (.at-<place>, see scene.js), text colours, state-colored icon,
 // the covers on the right at 84 px high (100 × 120 pictures), lowered so that floor-standing ones (garage door,
 // gate, door, whose ground line is y 112) stand on the 10 px pavement strip.
 export const BANNER_STYLE = `
-  .banner { --bh: 90px; --g: 10px; --wall: #e9dccb; --siding: #dccab2; --ink-b: #3a2f24; --muted-b: #6e5c49;
+  .banner { --bh: 90px; --g: 10px; --wall: linear-gradient(180deg, #ffe7c4, #f6cf9a); --ink-b: #3a2f24; --muted-b: #6e5338;
             --pave: #9aa1a9; --pave-top: #b5bbc2; --leaf: #5aa83d; --pot: #c0603a;
             position: relative; height: var(--bh); overflow: hidden; display: flex; align-items: stretch; background: var(--wall); color: var(--ink-b); }
-  .banner.night { --wall: #33303a; --siding: #3c3844; --ink-b: #fff; --muted-b: rgba(255,255,255,.76);
+  .banner.night { --wall: linear-gradient(180deg, #5f4c34, #4a3b28); --ink-b: #fff; --muted-b: rgba(255,255,255,.76);
                   --pave: #2c323b; --pave-top: #3a414b; --leaf: #3e6a4a; --pot: #8f4a30; }
-  .wall { position: absolute; inset: 0 0 var(--g) 0; pointer-events: none;
-          background: repeating-linear-gradient(180deg, transparent 0 7px, var(--siding) 7px 8px);
-          -webkit-mask-image: linear-gradient(90deg, transparent 40%, #000 62%); mask-image: linear-gradient(90deg, transparent 40%, #000 62%); }
+  .banner.open-air { --wall: linear-gradient(180deg, #cfe8fb, #f1f9ff); --ink-b: #12263f; --muted-b: #3d5670; }
+  .banner.open-air.night { --wall: linear-gradient(180deg, #14233f, #2a406a); --ink-b: #fff; --muted-b: rgba(255,255,255,.78); }
+  .banner.at-room { --wall: linear-gradient(#fff, #fff) 0 calc(100% - var(--g)) / 100% 6px no-repeat, repeating-linear-gradient(90deg, rgba(255,255,255,.28) 0 8px, transparent 8px 16px), linear-gradient(180deg, #f1eee8, #ddd6ca);
+                    --pave: #c79a6b; --pave-top: #a57a4e; }
+  .banner.at-room.night { --wall: linear-gradient(#3f4656, #3f4656) 0 calc(100% - var(--g)) / 100% 6px no-repeat, repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 8px, transparent 8px 16px), linear-gradient(180deg, #2b2f3a, #3a404e);
+                          --pave: #5b4130; --pave-top: #6b4d3a; }
+  .banner.at-duct { --wall: linear-gradient(180deg, #eef2f6, #cfd9e3); --ink-b: #12263f; --muted-b: #4a5a70; }
+  .banner.at-duct.night { --wall: linear-gradient(180deg, #252d38, #36414f); --ink-b: #fff; --muted-b: rgba(255,255,255,.76); }
+  .banner:is(.at-gate, .at-pool) { --pave: #69b84a; --pave-top: #4d9438; } .banner:is(.at-gate, .at-pool).night { --pave: #2b5a38; --pave-top: #3a7048; }
+  .banner.at-terrace { --pave: #c79a6b; --pave-top: #a57a4e; } .banner.at-terrace.night { --pave: #5b4130; --pave-top: #6b4d3a; }
+  .banner.at-park { --pave: #6b737d; --pave-top: #8b949e; } .banner.at-park.night { --pave: #353b44; --pave-top: #4a525c; }
+  .place { position: absolute; right: 0; bottom: var(--g); width: 230px; height: calc(100% - var(--g)); pointer-events: none;
+           -webkit-mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); mask-image: linear-gradient(90deg, transparent var(--sf0, 0px), #000 var(--sf1, 34px)); }
   .ground { position: absolute; left: 0; right: 0; bottom: 0; height: var(--g); background: var(--pave); box-shadow: inset 0 2px 0 var(--pave-top); }
   .htext { position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px;
            padding: 0 8px var(--g) 14px; }
@@ -307,6 +318,7 @@ export class CoverBase extends HTMLElement {
     }
     // A pill reduced to its dot: the body says the state again (see .pill-echo).
     this.shadowRoot?.querySelector?.("ha-card")?.classList.toggle("pill-dot", !!this.shadowRoot.querySelector(".titles.pill-dot"));
+    fitScene(this.shadowRoot, ".htext :is(.name, .bsub, .chip)", 0.7);
   }
 
   _update() {
@@ -806,8 +818,9 @@ export class CoverBase extends HTMLElement {
       </div>`;
   }
 
-  // The illustrated header: the title on a facade wall at the left, the covers drawn big at the right (their own
-  // pictures, positions and animations), a pavement strip edge to edge at the bottom. The round icon takes the
+  // The illustrated header: the title at the left, the covers drawn big at the right (their own pictures, positions
+  // and animations) in their place (a room, a facade, a drive, a garden…, that of the first cover), a ground strip edge to
+  // edge at the bottom. The round icon takes the
   // state color; night follows the sun (or the dark theme), `illustration_theme` forces day or night.
   _banner(items, agg, icon, label, clickable) {
     // The state in the pill right after the title, the subtitle under them.
@@ -820,9 +833,12 @@ export class CoverBase extends HTMLElement {
       })
       .join("");
     const zoom = this._zoomButton();
+    const place = placeOf(items[0]?.cls);
+    const night = isNight(this._hass, this._config);
+    const outside = OPEN_AIR.has(place);
     return `
-      <div class="banner${isNight(this._hass, this._config) ? " night" : ""}${zoom ? " zoomable" : ""}">
-        <div class="wall" aria-hidden="true"></div>
+      <div class="banner at-${place}${outside ? " open-air" : ""}${night ? " night" : ""}${zoom ? " zoomable" : ""}">
+        ${placeSvg(place, night)}
         <div class="htext">
           <div class="badge ${agg.cls}${clickable}" aria-label="${label}" title="${label}">${svgIcon(icon)}</div>
           <div class="titles">
@@ -833,7 +849,7 @@ export class CoverBase extends HTMLElement {
             ${sub ? `<div class="bsub">${esc(sub)}</div>` : ""}
           </div>
         </div>
-        <div class="bscene" aria-hidden="true">${PLANT}${covers}</div>
+        <div class="bscene" aria-hidden="true">${outside || place === "duct" ? "" : PLANT}${covers}</div>
         <div class="ground" aria-hidden="true"></div>
         ${zoom}
       </div>`;

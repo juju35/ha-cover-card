@@ -143,7 +143,7 @@ test("one cover: header, position, state, picture slider and buttons", () => {
 
 test("illustrated header: title on the wall, state-colored icon, the covers' own pictures, night by sun or theme", () => {
   const h = html(newCard(cc.CoverCard, { entity: BAY }));
-  assert.match(h, /<div class="banner">/);
+  assert.match(h, /<div class="banner at-facade">/);
   assert.match(h, /<div class="name">Bay window<\/div>/);
   assert.match(h, /<div class="trow">\s*<div class="name">[^<]+<\/div>\s*<span class="chip ok[^>]*><span class="dot"><\/span><span class="t">Open<\/span><\/span>\s*<\/div>\s*<div class="bsub">Roller shutter · Living room<\/div>/);
   // The icon takes the state color (open shutter: ok), unlike the classic header.
@@ -153,23 +153,26 @@ test("illustrated header: title on the wall, state-colored icon, the covers' own
   const moving = html(newCard(cc.CoverCard, { entity: GARAGE }, makeHass({ [GARAGE]: "opening" })));
   assert.match(moving, /class="badge active clickable/);
   assert.match(moving, /class="bv active moving opening"[^>]*><svg class="scene garage"/);
+  // The place of the first cover: a facade for a shutter, a drive under the sky for a garage door, a room for a blind.
+  assert.match(moving, /class="banner at-drive open-air"/);
+  assert.match(html(newCard(cc.CoverCard, { entity: BLIND })), /class="banner at-room"/);
   // At most three covers drawn.
   assert.equal((html(newCard(cc.CoverCard, { entities: [BAY, BLIND, GARAGE, AWNING, GATE] })).match(/class="bv /g) || []).length, 3);
   // Night: forced, else the dark theme alone.
-  assert.match(html(newCard(cc.CoverCard, { entity: BAY, illustration_theme: "night" })), /class="banner night"/);
-  assert.match(html(newCard(cc.CoverCard, { entity: BAY }, makeHass({ "sun.sun": "below_horizon" }))), /class="banner"/, "light theme after sunset: day");
+  assert.match(html(newCard(cc.CoverCard, { entity: BAY, illustration_theme: "night" })), /class="banner at-facade night"/);
+  assert.match(html(newCard(cc.CoverCard, { entity: BAY }, makeHass({ "sun.sun": "below_horizon" }))), /class="banner at-facade"/, "light theme after sunset: day");
   const dark = makeHass();
   dark.themes = { darkMode: true };
-  assert.match(html(newCard(cc.CoverCard, { entity: BAY }, dark)), /class="banner night"/);
-  assert.match(html(newCard(cc.CoverCard, { entity: BAY, illustration_theme: "day" }, dark)), /class="banner"/);
+  assert.match(html(newCard(cc.CoverCard, { entity: BAY }, dark)), /class="banner at-facade night"/);
+  assert.match(html(newCard(cc.CoverCard, { entity: BAY, illustration_theme: "day" }, dark)), /class="banner at-facade"/);
   const darkSunUp = makeHass({ "sun.sun": "above_horizon" });
   darkSunUp.themes = { darkMode: true };
-  assert.match(html(newCard(cc.CoverCard, { entity: BAY }, darkSunUp)), /class="banner night"/, "dark theme while the sun is up: night");
-  assert.match(html(newCard(cc.CoverCard, { entity: BAY, illustration_theme: "day" }, darkSunUp)), /class="banner"/);
-  assert.match(html(newCard(cc.CoverCard, { entity: BAY }, makeHass({ "sun.sun": "above_horizon" }))), /class="banner"/, "light theme while the sun is up: day");
-  assert.match(html(newCard(cc.CoverCard, { entity: BAY, illustration_theme: "night" }, makeHass({ "sun.sun": "above_horizon" }))), /class="banner night"/);
+  assert.match(html(newCard(cc.CoverCard, { entity: BAY }, darkSunUp)), /class="banner at-facade night"/, "dark theme while the sun is up: night");
+  assert.match(html(newCard(cc.CoverCard, { entity: BAY, illustration_theme: "day" }, darkSunUp)), /class="banner at-facade"/);
+  assert.match(html(newCard(cc.CoverCard, { entity: BAY }, makeHass({ "sun.sun": "above_horizon" }))), /class="banner at-facade"/, "light theme while the sun is up: day");
+  assert.match(html(newCard(cc.CoverCard, { entity: BAY, illustration_theme: "night" }, makeHass({ "sun.sun": "above_horizon" }))), /class="banner at-facade night"/);
   // The mini card has the same banner; illustration: false keeps the classic header.
-  assert.match(html(newCard(cc.CoverMiniCard, { area: "living_room" })), /<div class="banner zoomable">[\s\S]*class="zoom"/);
+  assert.match(html(newCard(cc.CoverMiniCard, { area: "living_room" })), /<div class="banner at-facade zoomable">[\s\S]*class="zoom"/);
   assert.match(html(newCard(cc.CoverMiniCard, { area: "living_room", illustration: false })), /<div class="header">/);
 });
 

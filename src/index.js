@@ -9,6 +9,7 @@ import "./automatic-schedule.js";
 import "./pictures.js";
 import "./styles.js";
 import "./cards.js";
+import "./scene.js";
 import "./illustrated-header.js";
 import "./visual-editors.js";
 import "./register.js";
