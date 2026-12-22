@@ -106,8 +106,9 @@ export const isOffline = (s) => !s || s.state === "unavailable";
 // feature) and lists that one gets it, since the integration would not know what to do with another.
 export const speedOf = (s, v) => {
   if (typeof v !== "string" || !has(s, F.SPEED)) return null;
+  const speed = v === "normal" ? "medium" : v; // the word many apps use for Home Assistant's medium
   const speeds = s.attributes?.supported_speeds;
-  return Array.isArray(speeds) && speeds.includes(v) ? v : null;
+  return Array.isArray(speeds) && speeds.includes(speed) ? speed : null;
 };
 // Course time option (seconds for a full course, closed ↔ open), or null when unset or invalid.
 export const travelTimeOf = (v) => {

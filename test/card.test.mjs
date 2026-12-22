@@ -777,6 +777,9 @@ test("speed is left out for a cover that cannot take it", () => {
   assert.deepEqual(sent({ supported_features: 15 }, "slow"), { entity_id: BAY });
   assert.deepEqual(sent(SPEEDY, "medium"), { entity_id: BAY });
   assert.deepEqual(sent(SPEEDY, undefined), { entity_id: BAY });
+  // "normal" is Home Assistant's medium: sent as such, or left out by a cover that has no such speed.
+  assert.deepEqual(sent({ ...SPEEDY, supported_speeds: ["slow", "medium", "fast"] }, "normal"), { entity_id: BAY, speed: "medium" });
+  assert.deepEqual(sent(SPEEDY, "normal"), { entity_id: BAY });
 });
 
 test("group buttons send one call per speed, a cover's own speed winning over the card's", () => {
@@ -793,6 +796,7 @@ test("group buttons send one call per speed, a cover's own speed winning over th
 test("speed stays out of the YAML at the device's default", () => {
   const toggles = cc.CoverCardEditor.toggles;
   assert.equal(cc.toForm({ entity: BAY }, toggles).speed, "auto");
+  assert.equal(cc.toForm({ entity: BAY, speed: "normal" }, toggles).speed, "medium");
   assert.equal(cc.fromForm({ entities: [BAY], speed: "auto" }, {}, toggles).speed, undefined);
   assert.equal(cc.fromForm({ entities: [BAY], speed: "slow" }, {}, toggles).speed, "slow");
 });

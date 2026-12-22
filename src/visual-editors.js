@@ -56,7 +56,7 @@ export const toForm = (config, toggles) => {
   data.device_class ??= "auto";
   data.invert ??= false;
   data.no_feedback ??= false;
-  data.speed ??= "auto";
+  data.speed = data.speed === "normal" ? "medium" : (data.speed ?? "auto");
   data.illustration_theme ??= "auto";
   data.confirm = CONFIRM_MODES.find(([, v]) => v === config.confirm)?.[0] ?? "auto";
   data.columns = String(columnsOf(config));
