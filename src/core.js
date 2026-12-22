@@ -11,7 +11,7 @@
 export const VERSION = "__VERSION__";
 
 // CoverEntityFeature (homeassistant/components/cover/__init__.py)
-export const F = { OPEN: 1, CLOSE: 2, SET_POSITION: 4, STOP: 8, OPEN_TILT: 16, CLOSE_TILT: 32, STOP_TILT: 64, SET_TILT_POSITION: 128 };
+export const F = { OPEN: 1, CLOSE: 2, SET_POSITION: 4, STOP: 8, OPEN_TILT: 16, CLOSE_TILT: 32, STOP_TILT: 64, SET_TILT_POSITION: 128, SPEED: 256 };
 export const TILT_FEATURES = F.OPEN_TILT | F.CLOSE_TILT | F.STOP_TILT | F.SET_TILT_POSITION;
 
 // Device classes of the cover domain; a cover without one is drawn as a roller shutter.

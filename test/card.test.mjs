@@ -747,6 +747,60 @@ test("invert stays out of the YAML when off, kept when on", () => {
   assert.equal(cc.toForm({ entity: BAY }, toggles).invert, false);
 });
 
+// Two shutters that take a speed (Overkiz: slow and fast), the third one does not.
+const DOOR = "cover.living_room_patio_door";
+const SIDE = "cover.living_room_side_window";
+const SPEEDY = { supported_features: 15 | 256, supported_speeds: ["fast", "slow"] };
+const speedyHass = () => makeHass({ [BAY]: { state: "open", current_position: 60, ...SPEEDY }, [DOOR]: { state: "open", current_position: 60, ...SPEEDY } });
+
+test("speed goes with open, close and position, never with stop (#73)", () => {
+  const hass = speedyHass();
+  const card = newCard(cc.CoverCard, { entity: BAY, speed: "slow", favorites: [50] }, hass);
+  for (const action of ["open", "close", "stop"]) click(card, { action, entity: BAY });
+  click(card, { action: "fav", entity: BAY, index: "0" });
+  card._commit(BAY, "position", 30);
+  assert.deepEqual(plain(hass.calls), [
+    ["cover", "open_cover", { entity_id: BAY, speed: "slow" }],
+    ["cover", "close_cover", { entity_id: BAY, speed: "slow" }],
+    ["cover", "stop_cover", { entity_id: BAY }],
+    ["cover", "set_cover_position", { entity_id: BAY, position: 50, speed: "slow" }],
+    ["cover", "set_cover_position", { entity_id: BAY, position: 30, speed: "slow" }],
+  ]);
+});
+
+test("speed is left out for a cover that cannot take it", () => {
+  const sent = (attrs, speed) => {
+    const hass = makeHass({ [BAY]: { state: "closed", current_position: 0, ...attrs } });
+    click(newCard(cc.CoverCard, { entity: BAY, speed }, hass), { action: "open", entity: BAY });
+    return plain(hass.calls)[0][2];
+  };
+  assert.deepEqual(sent({ supported_features: 15 }, "slow"), { entity_id: BAY });
+  assert.deepEqual(sent(SPEEDY, "medium"), { entity_id: BAY });
+  assert.deepEqual(sent(SPEEDY, undefined), { entity_id: BAY });
+  // "normal" is Home Assistant's medium: sent as such, or left out by a cover that has no such speed.
+  assert.deepEqual(sent({ ...SPEEDY, supported_speeds: ["slow", "medium", "fast"] }, "normal"), { entity_id: BAY, speed: "medium" });
+  assert.deepEqual(sent(SPEEDY, "normal"), { entity_id: BAY });
+});
+
+test("group buttons send one call per speed, a cover's own speed winning over the card's", () => {
+  const hass = speedyHass();
+  const card = newCard(cc.CoverCard, { entities: [BAY, { entity: DOOR, speed: "fast" }, SIDE], speed: "slow" }, hass);
+  click(card, { action: "close_all" });
+  assert.deepEqual(plain(hass.calls), [
+    ["cover", "close_cover", { entity_id: [BAY], speed: "slow" }],
+    ["cover", "close_cover", { entity_id: [DOOR], speed: "fast" }],
+    ["cover", "close_cover", { entity_id: [SIDE] }],
+  ]);
+});
+
+test("speed stays out of the YAML at the device's default", () => {
+  const toggles = cc.CoverCardEditor.toggles;
+  assert.equal(cc.toForm({ entity: BAY }, toggles).speed, "auto");
+  assert.equal(cc.toForm({ entity: BAY, speed: "normal" }, toggles).speed, "medium");
+  assert.equal(cc.fromForm({ entities: [BAY], speed: "auto" }, {}, toggles).speed, undefined);
+  assert.equal(cc.fromForm({ entities: [BAY], speed: "slow" }, {}, toggles).speed, "slow");
+});
+
 test("no_feedback draws a state-less cover closed at rest instead of trusting its assumed open", () => {
   // The driveway gate reports no position and HA assumes it open: without feedback it is drawn closed.
   const on = html(newCard(cc.CoverCard, { entities: [{ entity: "cover.driveway_gate", no_feedback: true }] }));

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.17.0 - 2026-12-22
+
+### Features
+- `speed` option (`slow`, `medium` or `fast`), for the whole card or per cover and in the visual editor: sent when opening, closing or moving a cover from the buttons, the group buttons, the favorites and the slider, to the covers that can change their speed (Somfy io motors through Overkiz, for example). The other covers, and a card without the option, move as before (#73).
+
 ## 1.16.0 - 2026-12-22
 
 ### Features
