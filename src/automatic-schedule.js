@@ -102,6 +102,13 @@ export const has = (s, feature) => (featuresOf(s) & feature) !== 0;
 export const hasTilt = (s) => (featuresOf(s) & TILT_FEATURES) !== 0;
 
 export const isOffline = (s) => !s || s.state === "unavailable";
+// The `speed` option as this cover takes it, or null: only a cover that can change its speed (Home Assistant's SPEED
+// feature) and lists that one gets it, since the integration would not know what to do with another.
+export const speedOf = (s, v) => {
+  if (typeof v !== "string" || !has(s, F.SPEED)) return null;
+  const speeds = s.attributes?.supported_speeds;
+  return Array.isArray(speeds) && speeds.includes(v) ? v : null;
+};
 // Course time option (seconds for a full course, closed ↔ open), or null when unset or invalid.
 export const travelTimeOf = (v) => {
   const n = Number(v);

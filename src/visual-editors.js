@@ -40,6 +40,9 @@ export const CONFIRM_MODES = [
   ["never", false],
 ];
 
+// The `speed` option in the editor (Home Assistant's CoverSpeed); `auto` leaves the device's own and stays out of the YAML.
+export const SPEEDS = ["auto", "slow", "medium", "fast"];
+
 // Editor form data ↔ card config: the cover list holds ids in the form (objects keep their own options), the
 // favorites strings (objects are kept as they are), and options left at their default stay out of the YAML.
 export const toForm = (config, toggles) => {
@@ -53,6 +56,7 @@ export const toForm = (config, toggles) => {
   data.device_class ??= "auto";
   data.invert ??= false;
   data.no_feedback ??= false;
+  data.speed ??= "auto";
   data.illustration_theme ??= "auto";
   data.confirm = CONFIRM_MODES.find(([, v]) => v === config.confirm)?.[0] ?? "auto";
   data.columns = String(columnsOf(config));
@@ -82,6 +86,7 @@ export const fromForm = (value, previous, toggles) => {
   if (config.device_class === "auto") delete config.device_class;
   if (config.invert === false) delete config.invert;
   if (config.no_feedback === false) delete config.no_feedback;
+  if (config.speed === "auto") delete config.speed;
   if (config.illustration_theme === "auto") delete config.illustration_theme;
   const mode = CONFIRM_MODES.find(([k]) => k === config.confirm);
   if (mode && mode[1] !== undefined) config.confirm = mode[1];
@@ -124,6 +129,7 @@ export class CoverEditorBase extends HTMLElement {
       { name: "invert", selector: { boolean: {} } },
       { name: "no_feedback", selector: { boolean: {} } },
       { name: "travel_time", selector: { number: { min: 1, max: 300, step: 1, mode: "box", unit_of_measurement: "s" } } },
+      { name: "speed", selector: { select: { mode: "dropdown", options: SPEEDS.map((v) => ({ value: v, label: tr(`speed_${v}`) })) } } },
       { name: "pedestrian", selector: { text: {} } },
       { name: "light", selector: { entity: { domain: ["light", "switch"] } } },
       { name: "open_time", selector: { entity: { domain: ["sensor", "input_datetime"] } } },

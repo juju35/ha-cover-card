@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------
 import { F, GUARDED, ICONS, SECURED } from "./core.js";
 import { clamp, esc, fmtPct, intlLocale, t } from "./helpers.js";
-import { SCHEDULE_KEYS, SCHEDULE_WORDS, TIME_RE, TRAVEL_MOVES, TRAVEL_TICK_MS, areaOf, classOf, dayDiff, estimate, favoritesOf, fmtTime, has, hasTilt, isMoving, isOffline, itemsOf, nameOf, numAttr, pedestrianOf, positionOf, scheduleOf, stateClass, svgIcon, tiltOf, tiltOpenness, travelTimeOf, whenOf } from "./automatic-schedule.js";
+import { SCHEDULE_KEYS, SCHEDULE_WORDS, TIME_RE, TRAVEL_MOVES, TRAVEL_TICK_MS, areaOf, classOf, dayDiff, estimate, favoritesOf, fmtTime, has, hasTilt, isMoving, isOffline, itemsOf, nameOf, numAttr, pedestrianOf, positionOf, scheduleOf, speedOf, stateClass, svgIcon, tiltOf, tiltOpenness, travelTimeOf, whenOf } from "./automatic-schedule.js";
 import { AXES, SCENE_STYLE, axisOf, coverSvg, moveIcon } from "./pictures.js";
 import { BASE_STYLE, CONFIRM_GUARD_MS, DIALOG_STYLE, FOCUS_SELECTOR, FULL_STYLE, GROUP_ACTIONS, HOLD_MS, KEY_COMMIT_MS, MINI_STYLE, SERVICES, TARGET_MS, focusKey, isOutside, watchOutside } from "./styles.js";
 import { OPEN_AIR, fitScene, placeOf, placeSvg } from "./scene.js";
@@ -248,6 +248,20 @@ export class CoverBase extends HTMLElement {
     return Promise.resolve(this._hass.callService("cover", service, data)).catch(() => {});
   }
 
+  // Opens, closes or moves covers (an id, or the ids of a group), each at the speed it is set to and can take: one call
+  // for all of them, or one per speed when they differ.
+  _move(service, target, data = {}) {
+    const ids = Array.isArray(target) ? target : [target];
+    const bySpeed = new Map();
+    for (const id of ids) {
+      const speed = this._item(id)?.speed ?? null;
+      bySpeed.set(speed, [...(bySpeed.get(speed) || []), id]);
+    }
+    for (const [speed, group] of bySpeed) {
+      this._call(service, { entity_id: Array.isArray(target) ? group : target, ...data, ...(speed ? { speed } : {}) });
+    }
+  }
+
   // The covers shown, with their state object, device class, name and favorites.
   _items() {
     const { items, area } = itemsOf(this._hass, this._config);
@@ -277,6 +291,7 @@ export class CoverBase extends HTMLElement {
         light: typeof (i.light ?? this._config.light) === "string" ? i.light ?? this._config.light : null,
         // Covers whose integration reports the position the wrong way round (often awnings): the card mirrors it.
         invert: Boolean(i.invert ?? this._config.invert),
+        speed: speedOf(s, i.speed ?? this._config.speed),
         name: nameOf(this._hass, i.entity, i.name),
         // A cover's own favorites, else the card's (on a card of several covers, the card's apply to all of them).
         favorites: i.favorites !== undefined ? favoritesOf(i.favorites) : items.length === 1 ? cardFavs : [],
@@ -512,7 +527,7 @@ export class CoverBase extends HTMLElement {
     const item = this._item(id);
     const [service, feature] = SERVICES[action];
     if (!item || isOffline(item.s) || !has(item.s, feature)) return;
-    const run = () => this._call(service, { entity_id: id });
+    const run = () => (feature === F.OPEN || feature === F.CLOSE ? this._move(service, id) : this._call(service, { entity_id: id }));
     if (action === "open" || action === "close") this._maybeConfirm(this._t(`confirm_${action}`, { name: item.name }), this._t(action), run, [item]);
     else run();
   }
@@ -528,7 +543,7 @@ export class CoverBase extends HTMLElement {
       if (!has(item.s, F.SET_POSITION)) return;
       run = () => {
         this._targets[id] = { value: ped.position, until: Date.now() + TARGET_MS };
-        this._call("set_cover_position", { entity_id: id, position: this._sendPos(item, ped.position) });
+        this._move("set_cover_position", id, { position: this._sendPos(item, ped.position) });
         this._update();
       };
     } else {
@@ -548,8 +563,8 @@ export class CoverBase extends HTMLElement {
     const [service, feature] = SERVICES[action];
     const ids = this._able(feature);
     if (!ids.length) return;
-    const run = () => this._call(service, { entity_id: ids });
-    if (action === "stop") return run();
+    if (action === "stop") return this._call(service, { entity_id: ids });
+    const run = () => this._move(service, ids);
     const items = this._items().filter((i) => ids.includes(i.id));
     const text = ids.length === 1 ? this._t(`confirm_${action}`, { name: items[0].name }) : this._t(`confirm_${action}_all`, { n: ids.length });
     this._maybeConfirm(text, this._t(action), run, items);
@@ -570,9 +585,9 @@ export class CoverBase extends HTMLElement {
         // keeps a single call, otherwise one call per cover so each is mirrored on its own.
         const inv = (pid) => Boolean(items.find((i) => i.id === pid)?.invert);
         if (pos.every((pid) => inv(pid) === inv(pos[0]))) {
-          this._call("set_cover_position", { entity_id: id ? pos[0] : pos, position: this._sendPos({ invert: inv(pos[0]) }, fav.position) });
+          this._move("set_cover_position", id ? pos[0] : pos, { position: this._sendPos({ invert: inv(pos[0]) }, fav.position) });
         } else {
-          for (const pid of pos) this._call("set_cover_position", { entity_id: pid, position: this._sendPos({ invert: inv(pid) }, fav.position) });
+          for (const pid of pos) this._move("set_cover_position", pid, { position: this._sendPos({ invert: inv(pid) }, fav.position) });
         }
       }
       if (tilt.length) this._call("set_cover_tilt_position", { entity_id: id ? tilt[0] : tilt, tilt_position: fav.tilt });
@@ -705,7 +720,7 @@ export class CoverBase extends HTMLElement {
     }
     const send = () => {
       this._targets[id] = { value, until: Date.now() + TARGET_MS };
-      this._call("set_cover_position", { entity_id: id, position: this._sendPos(item, value) });
+      this._move("set_cover_position", id, { position: this._sendPos(item, value) });
     };
     // A garage door, a gate or a door (or any cover with `confirm: true`) asks first; the popup redraws the card, so
     // after OK the picture shows where the cover is, with the mark of where it goes.
