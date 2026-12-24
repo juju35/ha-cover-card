@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.19.0 - 2026-12-24
+
+### Features
+
+- Curtains, blinds and the other covers of a room have a plain wall behind them in the illustrated header, instead of an office. The covers outdoors keep their place.
+
 ## 1.18.0 - 2026-12-24
 
 ### Features
