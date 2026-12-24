@@ -148,7 +148,7 @@ test("illustrated header: title on the wall, state-colored icon, the covers' own
   assert.match(h, /<div class="trow">\s*<div class="name">[^<]+<\/div>\s*<span class="chip ok[^>]*><span class="dot"><\/span><span class="t">Open<\/span><\/span>\s*<\/div>\s*<div class="bsub">Roller shutter · Living room<\/div>/);
   // The icon takes the state color (open shutter: ok), unlike the classic header.
   assert.match(h, /<div class="badge ok clickable/);
-  assert.match(h, /<div class="bv ok" data-for="cover.living_room_bay_window" style="--p:60;--t:50"><svg class="scene shutter"/);
+  assert.match(h, /<div class="bv ok" data-for="cover.living_room_bay_window" style="--p:60;--t:50;--wider:1\.5"><svg class="scene shutter" viewBox="0 0 100 120" preserveAspectRatio="none"/);
   assert.doesNotMatch(h, /class="header"/);
   const moving = html(newCard(cc.CoverCard, { entity: GARAGE }, makeHass({ [GARAGE]: "opening" })));
   assert.match(moving, /class="badge active clickable/);

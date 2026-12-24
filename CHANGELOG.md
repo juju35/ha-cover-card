@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.18.0 - 2026-12-24
+
+### Features
+
+- The header puts the cover first: a cover alone is drawn nearly the height of the banner, and up to twice as wide, in front
+  of a quiet place. It shared the header with a flowered window, a plant, a car or a parasol.
+- Daylight comes from an open shutter, blind, curtain, door or gate.
+
+### Fixes
+
+- The picture fades where the text begins, so that a long title or status stays readable over it.
+
 ## 1.17.0 - 2026-12-22
 
 ### Features

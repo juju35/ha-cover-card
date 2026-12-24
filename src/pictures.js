@@ -292,9 +292,9 @@ export const rail = (axis, target) => {
 };
 
 export let PIC_UID = 0;
-export const coverSvg = (cls, { slider = false, target = null } = {}) => {
+export const coverSvg = (cls, { slider = false, target = null, wide = false } = {}) => {
   const u = `cc${(PIC_UID = (PIC_UID + 1) % 1e6)}`;
-  return `<svg class="scene ${cls}" viewBox="0 0 100 120" aria-hidden="true">${DEFS(u)}${(SCENES[cls] || SCENES.shutter)(u)}${slider ? rail(axisOf(cls), target) : ""}</svg>`;
+  return `<svg class="scene ${cls}" viewBox="0 0 100 120"${wide ? ' preserveAspectRatio="none"' : ""} aria-hidden="true">${DEFS(u)}${(SCENES[cls] || SCENES.shutter)(u)}${slider ? rail(axisOf(cls), target) : ""}</svg>`;
 };
 
 // Moving parts of the scenes. --p is the position (0 closed, 100 open) and --t the tilt, both unitless.
