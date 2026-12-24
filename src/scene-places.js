@@ -1,14 +1,13 @@
 // ---------------------------------------------------------------------------
 // The picture of the header: the place of each kind of cover, behind them
 // ---------------------------------------------------------------------------
-import { decorSvg } from "./scene-furniture.js";
 import { dotSvg, facadeSvg, glowSvg, labelSvg, muted, pathSvg, plantSvg, rectSvg, seq } from "./scene-kit.js";
 
 // The place behind the covers, quiet: what matters is drawn over it, at its right. `lit`: one of them is open, daylight (or
 // moonlight) comes from it.
 const PLACE_DRAWINGS = {
   facade: (k) => facadeSvg(k, false),
-  room: (k) => decorSvg(k, "office", -10, undefined, [350, 38, 84, 44]),
+  room: () => "",
   drive: () => "",
   gate: (k) => muted(k, `${dotSvg(222, 70, 12, "#5a9e24")}${dotSvg(238, 72, 10, "#7bbf3a")}${dotSvg(208, 72, 10, "#7bbf3a")}${rectSvg(200, 74, 48, 6, "#5a9e24")}`, k(0.45, 0.55)),
   park: (k) => muted(k, `${pathSvg("M254 80V26", "none", "#8b98a8", 2.6)}${rectSvg(241, 8, 26, 26, "#1f6fd0", 3, 'stroke="#fff" stroke-width="1.6"')}${labelSvg(254, 28, "P", 19, "#fff")}`, k(0.35, 0.45)),

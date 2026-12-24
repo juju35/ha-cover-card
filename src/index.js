@@ -10,7 +10,6 @@ import "./pictures.js";
 import "./styles.js";
 import "./cards.js";
 import "./scene-kit.js";
-import "./scene-furniture.js";
 import "./scene-places.js";
 import "./scene-banner.js";
 import "./scene.js";
