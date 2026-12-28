@@ -13,6 +13,8 @@ import "./scene-kit.js";
 import "./scene-places.js";
 import "./scene-banner.js";
 import "./scene.js";
+import "./room-furniture.js";
+import "./room-scene.js";
 import "./illustrated-header.js";
 import "./visual-editors.js";
 import "./register.js";

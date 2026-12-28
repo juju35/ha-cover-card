@@ -11,6 +11,7 @@ import { BASE_STYLE, CONFIRM_GUARD_MS, DIALOG_STYLE, FOCUS_SELECTOR, FULL_STYLE,
 import { OPEN_AIR, placeOf, widerOf } from "./scene.js";
 import { STRINGS } from "./i18n/strings.js";
 import { rcMorph } from "./in-place-redraw.js";
+import { ROOM_STYLE, fitRoom, roomTypeOf } from "./room-scene.js";
 
 // Covers drawn in the banner at most (fewer on a narrow card, see BANNER_STYLE).
 export const BANNER_MAX = 3;
@@ -36,7 +37,7 @@ export const isNight = (hass, config) => {
 // The banner: the wall, or the sky, of the place (.at-<place>, see scene.js), text colours, state-colored icon,
 // the covers on the right at 84 px high (100 × 120 pictures), lowered so that floor-standing ones (garage door,
 // gate, door, whose ground line is y 112) stand on the 10 px pavement strip.
-export const BANNER_STYLE = `${SCENE_STYLES}
+export const BANNER_STYLE = `${SCENE_STYLES}${ROOM_STYLE}
   .banner { --bh: 90px; --g: 10px; --wall: #fbdcae; --ink-b: #3a2f24; --muted-b: #6e5338;
             position: relative; height: var(--bh); overflow: hidden; display: flex; align-items: stretch; background: var(--wall); color: var(--ink-b); }
   .banner.night { --wall: #3a3027; --ink-b: #fff; --muted-b: rgba(255,255,255,.76); }
@@ -333,6 +334,7 @@ export class CoverBase extends HTMLElement {
     }
     // A pill reduced to its dot: the body says the state again (see .pill-echo).
     this.shadowRoot?.querySelector?.("ha-card")?.classList.toggle("pill-dot", !!this.shadowRoot.querySelector(".titles.pill-dot"));
+    fitRoom(this.shadowRoot);
     fitScene(this.shadowRoot, ".htext :is(.name, .bsub, .chip)", 0.7);
   }
 
@@ -852,11 +854,14 @@ export class CoverBase extends HTMLElement {
     const zoom = this._zoomButton();
     const place = placeOf(items[0]?.cls);
     const night = isNight(this._hass, this._config);
-    const outside = OPEN_AIR.has(place);
+    // The room asked for, for the covers seen from inside or on the front of the house: a gate or a garage door stays outdoors.
+    const asked = roomTypeOf(this._config);
+    const room = asked === "none" || !OPEN_AIR.has(place) ? asked : null;
+    const outside = !room && OPEN_AIR.has(place);
     const look = { place, lit: items.slice(0, BANNER_MAX).some((i) => !isOffline(i.s) && this._pictureOf(i, "").p > 0) && !["awning", "window_awning", "barrier"].includes(items[0]?.cls) };
     return `
-      <div class="banner at-${place}${outside ? " open-air" : ""}${night ? " night" : ""}${zoom ? " zoomable" : ""}">
-        ${bannerScene({ wall: place, night, state: look, draw: (k) => placeScene(k, look) })}
+      <div class="banner at-${room ? "room" : place}${outside ? " open-air" : ""}${night ? " night" : ""}${zoom ? " zoomable" : ""}">
+        ${bannerScene({ wall: place, night, room, state: look, draw: (k) => placeScene(k, room ? { ...look, place: "room" } : look) })}
         <div class="htext">
           <div class="badge ${agg.cls}${clickable}" aria-label="${label}" title="${label}">${svgIcon(icon)}</div>
           <div class="titles">
