@@ -5,6 +5,7 @@ import { PICTURES } from "./core.js";
 import { clamp, lang, t } from "./helpers.js";
 import { columnsOf } from "./illustrated-header.js";
 import { STRINGS } from "./i18n/strings.js";
+import { ROOM_TYPES } from "./room-scene.js";
 
 export const LANGUAGES = [
   ["en", "English"],
@@ -58,6 +59,7 @@ export const toForm = (config, toggles) => {
   data.no_feedback ??= false;
   data.speed = data.speed === "normal" ? "medium" : (data.speed ?? "auto");
   data.illustration_theme ??= "auto";
+  data.room_type ??= "default";
   data.confirm = CONFIRM_MODES.find(([, v]) => v === config.confirm)?.[0] ?? "auto";
   data.columns = String(columnsOf(config));
   for (const [name, def] of toggles) if (data[name] === undefined) data[name] = def;
@@ -88,6 +90,7 @@ export const fromForm = (value, previous, toggles) => {
   if (config.no_feedback === false) delete config.no_feedback;
   if (config.speed === "auto") delete config.speed;
   if (config.illustration_theme === "auto") delete config.illustration_theme;
+  if (config.room_type === "default") delete config.room_type;
   const mode = CONFIRM_MODES.find(([k]) => k === config.confirm);
   if (mode && mode[1] !== undefined) config.confirm = mode[1];
   else delete config.confirm;
@@ -146,6 +149,7 @@ export class CoverEditorBase extends HTMLElement {
         name: "illustration_theme",
         selector: { select: { mode: "dropdown", options: ["auto", "day", "night"].map((v) => ({ value: v, label: tr(`theme_${v}`) })) } },
       },
+      { name: "room_type", selector: { select: { mode: "dropdown", options: ["default", ...ROOM_TYPES].map((v) => ({ value: v, label: tr(`room_${v}`) })) } } },
       { name: "confirm", selector: { select: { mode: "dropdown", options: CONFIRM_MODES.map(([value]) => ({ value, label: tr(`confirm_${value}`) })) } } },
       {
         name: "language",

@@ -203,6 +203,7 @@ zoom: true
 | `title` | both | Cover name, area name or "Covers" | Card title |
 | `illustration` | both | `true` | Illustrated header: the covers, large, in front of a quiet place, the state-colored icon. `false` shows the classic header (tinted icon, title, status chip) |
 | `illustration_theme` | both | `auto` | Day or night picture of the illustrated header: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` forces it |
+| `room_type` | both | — | The place behind the covers of the illustrated header. Not set: the usual one, by kind of cover. A gate, a garage door or a pergola stays outdoors, whatever the room. `none`: a plain wall; or a room, with its walls, its floor and its furniture: `living`, `kitchen`, `dining`, `bedroom`, `kids`, `nursery`, `teen`, `guest`, `bathroom`, `toilets`, `hallway`, `entry`, `office`, `laundry`, `garage`, `workshop`, `cellar`, `attic`, `cinema`, `gym`, `games`, `loggia`, `veranda`, `terrace`, `garden`, `pool` |
 | `show_title` | both | `true` | Show the title in the header |
 | `show_subtitle` | both | `true` | Show the subtitle (kind of cover and area, or the number of covers and their average position) |
 | `device_class` | both | Device class of each cover | Picture to draw for every cover: `shutter`, `hinged` (hinged shutters), `roof_shutter` (a roof window shutter), `blind`, `external_blind` (an external venetian blind, BSO), `shade`, `curtain`, `awning`, `window_awning` (a drop-arm window awning), `pergola`, `garage`, `garage_tilt` (an up-and-over garage door), `garage_roller` (a roller garage door), `gate`, `swing` (a swing gate), `barrier`, `door`, `window`, `damper`, `pool` (a pool cover in perspective) or `pool_top` (a pool cover seen from above) |
@@ -365,6 +366,7 @@ A group at a glance: a thumbnail per cover with its position or state, and the b
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-cover-card/main/screenshots/mini-card.png" alt="cover mini card" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cover-card/main/screenshots/mini-card-dark.png" alt="cover mini card dark" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-cover-card/main/screenshots/mini-card-room.png" alt="curtains in a bedroom, room_type: bedroom" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cover-card/main/screenshots/mini-card-room-dark.png" alt="curtains in a bedroom, room_type: bedroom, dark" width="400"> |
 
 A single cover: its position and state, and its own buttons as round ones (here a swing gate, with its pedestrian opening):
 

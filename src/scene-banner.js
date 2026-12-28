@@ -2,6 +2,7 @@
 // The picture of the header: its wall, its floor and its scene
 // ---------------------------------------------------------------------------
 import { WALLS, countIds, floorSvg, scenePalette, wallSvg } from "./scene-kit.js";
+import { roomBackdrop } from "./room-scene.js";
 
 // How the wall and the ground of each place are covered.
 const WALL_KINDS = { facade: "front", room: "warm", drive: "road", gate: "sky", park: "road", terrace: "deck", roof: "sky", pool: "deck", duct: "cool" };
@@ -18,12 +19,13 @@ const once = (layer, key, draw) => {
 };
 
 // The wall and the floor over the banner's width, then the picture at its right edge. `state`: all that the picture
-// depends on, `draw(k)` draws it.
-export const bannerScene = ({ wall = "facade", night, state, draw }) => {
+// depends on, `draw(k)` draws it. `room`: a room in place of the wall and the floor (see room-scene.js).
+export const bannerScene = ({ wall = "facade", night, room = null, state, draw }) => {
   const k = scenePalette(WALLS[wall], night);
   const walls = once("w", `${wall} ${night}`, () => wallSvg(k, WALL_KINDS[wall]) + floorSvg(k, WALL_KINDS[wall]));
-  const art = once("s", JSON.stringify([wall, night, state]), () => draw(k));
-  return `<svg class="walls" width="100%" height="90" aria-hidden="true" focusable="false"><svg x="100%" overflow="visible"><g transform="translate(-456 0)">${walls}</g></svg></svg>
+  const art = once("s", JSON.stringify([wall, night, room, state]), () => draw(k));
+  const behind = `<svg class="walls" width="100%" height="90" aria-hidden="true" focusable="false"><svg x="100%" overflow="visible"><g transform="translate(-456 0)">${walls}</g></svg></svg>`;
+  return `${room ? roomBackdrop(room, night, [376, 44, 66, 48]) : behind}
     <div class="hscene" aria-hidden="true"><svg viewBox="200 -30 256 120" focusable="false">${art}</svg></div>`;
 };
 

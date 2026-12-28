@@ -1118,3 +1118,13 @@ test("editor: the schema and labels are set again once the language's translatio
     cc.STRINGS.fr.class_auto = saved;
   }
 });
+
+test("room_type: another room behind the cover, a gate stays outdoors but on a plain wall", () => {
+  const banner = (config) => html(newCard(cc.CoverCard, config));
+  assert.doesNotMatch(banner({ entity: BAY }), /room-backdrop/);
+  assert.match(banner({ entity: BAY, room_type: "kitchen" }), /class="banner at-room"[\s\S]*room-furniture/);
+  assert.match(banner({ entity: GATE, room_type: "kitchen" }), /class="banner at-gate open-air"/);
+  const plainWall = banner({ entity: GATE, room_type: "none" });
+  assert.match(plainWall, /class="banner at-room"[\s\S]*room-backdrop/);
+  assert.doesNotMatch(plainWall, /room-furniture/);
+});
