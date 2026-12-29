@@ -5,7 +5,7 @@ import { placeScene } from "./scene-places.js";
 import { SCENE_STYLES, bannerScene, fitScene } from "./scene-banner.js";
 import { F, GUARDED, ICONS, SECURED } from "./core.js";
 import { clamp, esc, fmtPct, intlLocale, t } from "./helpers.js";
-import { SCHEDULE_KEYS, SCHEDULE_WORDS, TIME_RE, TRAVEL_MOVES, TRAVEL_TICK_MS, areaOf, classOf, dayDiff, estimate, favoritesOf, fmtTime, has, hasTilt, isMoving, isOffline, itemsOf, nameOf, numAttr, pedestrianOf, positionOf, scheduleOf, speedOf, stateClass, svgIcon, tiltOf, tiltOpenness, travelTimeOf, whenOf } from "./automatic-schedule.js";
+import { SCHEDULE_KEYS, SCHEDULE_WORDS, TIME_RE, TRAVEL_MOVES, TRAVEL_TICK_MS, areaOf, classOf, dayDiff, estimate, favoritesOf, fmtTime, has, hasTilt, isMoving, isOffline, itemsOf, myEntityOf, myPositionOf, nameOf, numAttr, pedestrianOf, positionOf, scheduleOf, speedOf, stateClass, svgIcon, tiltOf, tiltOpenness, travelTimeOf, whenOf } from "./automatic-schedule.js";
 import { AXES, SCENE_STYLE, axisOf, coverSvg, moveIcon } from "./pictures.js";
 import { BASE_STYLE, CONFIRM_GUARD_MS, DIALOG_STYLE, FOCUS_SELECTOR, FULL_STYLE, GROUP_ACTIONS, HOLD_MS, KEY_COMMIT_MS, MINI_STYLE, SERVICES, TARGET_MS, focusKey, isOutside, watchOutside } from "./styles.js";
 import { OPEN_AIR, placeOf, widerOf } from "./scene.js";
@@ -159,7 +159,9 @@ export class CoverBase extends HTMLElement {
     const reg = this._config.area ? [h.entities, h.devices] : [];
     // The entities of the automatic schedule, the card's and every cover's.
     const sched = [this._config, ...items].flatMap((o) => SCHEDULE_KEYS.map((k) => o[k]).filter((v) => typeof v === "string" && v.includes(".")));
-    return [h.language, h.locale, h.areas, h.themes?.darkMode, ...reg, ...items.map((i) => h.states[i.entity]), ...sched.map((id) => h.states[id])];
+    // The "MY" positions, when a favorite goes there.
+    const my = this._usesMy ? items.map((i) => h.states[myEntityOf(h, i.entity)]) : [];
+    return [h.language, h.locale, h.areas, h.themes?.darkMode, ...my, ...reg, ...items.map((i) => h.states[i.entity]), ...sched.map((id) => h.states[id])];
   }
 
   // A click elsewhere on the page folds the covers back to their defaults and closes the popup.
@@ -218,6 +220,8 @@ export class CoverBase extends HTMLElement {
     if (!config || typeof config !== "object") throw new Error("Invalid configuration");
     if (config.entities !== undefined && !Array.isArray(config.entities)) throw new Error("entities must be a list");
     this._config = { ...config };
+    // Read once here: `_deps` runs on every state change of the house.
+    this._usesMy = [config, ...(config.entities || [])].some((o) => favoritesOf(o?.favorites).some((f) => f.my));
     this.toggleAttribute?.("hide-title", config.show_title === false);
     this.toggleAttribute?.("hide-subtitle", config.show_subtitle === false);
     this._html = "";
@@ -572,25 +576,38 @@ export class CoverBase extends HTMLElement {
     this._maybeConfirm(text, this._t(action), run, items);
   }
 
+  // Where a favorite takes a cover, as the card counts it: its position, or the cover's own "MY" (null: nowhere).
+  _favPos(fav, item) {
+    if (!fav.my) return fav.position;
+    const my = myPositionOf(this._hass, item.id);
+    return my !== null && item.invert ? 100 - my : my;
+  }
+
+  // The covers a favorite can move.
+  _favAble(fav, items) {
+    return this._able(F.SET_POSITION, items.filter((i) => this._favPos(fav, i) !== null));
+  }
+
   // A favorite of one cover (id), or of the card for every cover (null).
   _favorite(id, index) {
     const items = id ? [this._item(id)].filter(Boolean) : this._items();
     const fav = id ? items[0]?.favorites[index] : favoritesOf(this._config.favorites)[index];
     if (!fav) return;
-    const pos = fav.position !== null ? this._able(F.SET_POSITION, items) : [];
+    const pos = this._favAble(fav, items);
     const tilt = fav.tilt !== null ? this._able(F.SET_TILT_POSITION, items) : [];
     if (!pos.length && !tilt.length) return;
     const run = () => {
       if (pos.length) {
-        for (const p of pos) this._targets[p] = { value: fav.position, until: Date.now() + TARGET_MS };
-        // Each cover gets the position the way it reports it; a group of covers that all mirror it the same way
-        // keeps a single call, otherwise one call per cover so each is mirrored on its own.
-        const inv = (pid) => Boolean(items.find((i) => i.id === pid)?.invert);
-        if (pos.every((pid) => inv(pid) === inv(pos[0]))) {
-          this._move("set_cover_position", id ? pos[0] : pos, { position: this._sendPos({ invert: inv(pos[0]) }, fav.position) });
-        } else {
-          for (const pid of pos) this._move("set_cover_position", pid, { position: this._sendPos({ invert: inv(pid) }, fav.position) });
-        }
+        // Each cover gets the position the way it reports it; a group of covers that all get the same one keeps a
+        // single call, otherwise one call per cover (some mirrored, or each at its own "MY").
+        const sent = pos.map((pid) => {
+          const item = items.find((i) => i.id === pid);
+          const value = this._favPos(fav, item);
+          this._targets[pid] = { value, until: Date.now() + TARGET_MS };
+          return this._sendPos(item, value);
+        });
+        if (sent.every((p) => p === sent[0])) this._move("set_cover_position", id ? pos[0] : pos, { position: sent[0] });
+        else for (const [n, pid] of pos.entries()) this._move("set_cover_position", pid, { position: sent[n] });
       }
       if (tilt.length) this._call("set_cover_tilt_position", { entity_id: id ? tilt[0] : tilt, tilt_position: fav.tilt });
       this._update();
@@ -1042,6 +1059,7 @@ export class CoverBase extends HTMLElement {
 
   _favLabel(f) {
     if (f.name) return f.name;
+    if (f.my) return "MY";
     if (f.position !== null && f.tilt !== null) return `${this._pct(f.position)} · ${this._pct(f.tilt)}`;
     return this._pct(f.position ?? f.tilt);
   }
@@ -1051,13 +1069,13 @@ export class CoverBase extends HTMLElement {
     if (this._config.show_favorites === false || !favs.length) return "";
     const usable = favs
       .map((f, index) => ({ f, index }))
-      .filter(({ f }) => (f.position !== null && this._able(F.SET_POSITION, items).length) || (f.tilt !== null && this._able(F.SET_TILT_POSITION, items).length));
+      .filter(({ f }) => this._favAble(f, items).length || (f.tilt !== null && this._able(F.SET_TILT_POSITION, items).length));
     if (!usable.length) return "";
     const live = items.filter((i) => !isOffline(i.s));
     const btns = usable.map(({ f, index }) => {
       const reached =
         live.length > 0 &&
-        live.every((i) => (f.position === null || this._posOf(i) === f.position) && (f.tilt === null || tiltOf(i.s) === f.tilt) && !isMoving(i.s));
+        live.every((i) => (this._favPos(f, i) === null ? !f.my : this._posOf(i) === this._favPos(f, i)) && (f.tilt === null || tiltOf(i.s) === f.tilt) && !isMoving(i.s));
       const label = esc(this._favLabel(f));
       const aria = esc(this._t("move_to", { to: this._favLabel(f) }));
       return `<button class="btn${reached ? " on" : ""}" data-action="${id ? "fav" : "fav_all"}"${id ? ` data-entity="${esc(id)}"` : ""} data-index="${index}" title="${aria}" aria-label="${aria}">${svgIcon(ICONS.star)}<span>${label}</span></button>`;

@@ -1128,3 +1128,51 @@ test("room_type: another room behind the cover, a gate stays outdoors but on a p
   assert.match(plainWall, /class="banner at-room"[\s\S]*room-backdrop/);
   assert.doesNotMatch(plainWall, /room-furniture/);
 });
+
+test("favorites: my, the position stored in each Somfy motor", () => {
+  const PATIO = "cover.living_room_patio_door";
+  const withMy = (values) => {
+    const hass = makeHass();
+    hass.entities = { ...hass.entities };
+    for (const [id, value] of Object.entries(values)) {
+      const device_id = `somfy_${id}`;
+      const number = `number.${id.slice(6)}_my_position`;
+      hass.entities[id] = { ...hass.entities[id], entity_id: id, device_id };
+      hass.entities[number] = { entity_id: number, device_id, platform: "overkiz", entity_category: "config" };
+      hass.states[number] = { entity_id: number, state: value, attributes: {} };
+    }
+    return hass;
+  };
+  // One cover: its button, lit once there, and the call.
+  const hass = withMy({ [BAY]: "35" });
+  const card = newCard(cc.CoverCard, { entity: BAY, favorites: [50, "my"] }, hass);
+  assert.match(html(card), /class="btn" data-action="fav"[^>]*data-index="1"[^>]*aria-label="Move to MY"[\s\S]*?<span>MY<\/span>/);
+  click(card, { action: "fav", entity: BAY, index: "1" });
+  assert.deepEqual(plain(hass.calls), [["cover", "set_cover_position", { entity_id: BAY, position: 35 }]]);
+  // MY changed on the motor: the card follows (60 is where the cover is).
+  const moved = newCard(cc.CoverCard, { entity: BAY, favorites: [{ name: "Shade", position: "my" }] }, hass);
+  assert.doesNotMatch(html(moved), /class="btn on" data-action="fav"/);
+  moved.hass = { ...hass, states: { ...hass.states, "number.living_room_bay_window_my_position": { state: "60", attributes: {} } } };
+  assert.match(html(moved), /class="btn on" data-action="fav"[\s\S]*?<span>Shade<\/span>/);
+  // Several covers: each at its own, the one without it left alone; the same MY, one call.
+  const each = withMy({ [BAY]: "35", [PATIO]: "20" });
+  click(newCard(cc.CoverCard, { entities: [BAY, PATIO, "cover.living_room_side_window"], favorites: ["my"] }, each), { action: "fav_all", index: "0" });
+  assert.deepEqual(plain(each.calls), [
+    ["cover", "set_cover_position", { entity_id: BAY, position: 35 }],
+    ["cover", "set_cover_position", { entity_id: PATIO, position: 20 }],
+  ]);
+  const same = withMy({ [BAY]: "35", [PATIO]: "35" });
+  click(newCard(cc.CoverCard, { entities: [BAY, PATIO], favorites: ["my"] }, same), { action: "fav_all", index: "0" });
+  assert.deepEqual(plain(same.calls), [["cover", "set_cover_position", { entity_id: [BAY, PATIO], position: 35 }]]);
+  // A mirrored cover goes to the very position the motor stores.
+  const inv = withMy({ [BAY]: "35" });
+  click(newCard(cc.CoverCard, { entity: BAY, invert: true, favorites: ["my"] }, inv), { action: "fav", entity: BAY, index: "0" });
+  assert.equal(inv.calls[0][2].position, 35);
+  // No MY, or not known: no button.
+  assert.doesNotMatch(html(newCard(cc.CoverCard, { entity: BAY, favorites: ["my"] })), /data-action="fav"/);
+  assert.doesNotMatch(html(newCard(cc.CoverCard, { entity: BAY, favorites: ["my"] }, withMy({ [BAY]: "unavailable" }))), /data-action="fav"/);
+  // The editor keeps it, after the numbers.
+  const toggles = cc.CoverCardEditor.toggles;
+  assert.deepEqual([...cc.toForm({ entity: BAY, favorites: [25, "my"] }, toggles).favorites], ["25", "my"]);
+  assert.deepEqual(plain(cc.fromForm({ entities: [BAY], favorites: ["my", "75"] }, {}, toggles).favorites), [75, "my"]);
+});

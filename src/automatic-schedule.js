@@ -252,15 +252,35 @@ export const itemsOf = (hass, config) => {
   return { items, area };
 };
 
-// Favorite positions: numbers (a position) or { name, position, tilt }, kept when they hold something to set.
+// The "MY" position stored in a Somfy motor: the number of Overkiz on the cover's device. null when it has none.
+// Looked up on every state change: the numbers are listed once per entity registry.
+export const _myNumbers = new WeakMap();
+export const myEntityOf = (hass, id) => {
+  const reg = hass?.entities;
+  const device = reg?.[id]?.device_id;
+  if (!device) return null;
+  if (!_myNumbers.has(reg))
+    _myNumbers.set(reg, new Map(Object.values(reg).filter((e) => e?.platform === "overkiz" && e.device_id && e.entity_id?.startsWith("number.")).map((e) => [e.device_id, e.entity_id])));
+  return _myNumbers.get(reg).get(device) ?? null;
+};
+export const myPositionOf = (hass, id) => {
+  const v = Number.parseFloat(hass?.states?.[myEntityOf(hass, id)]?.state);
+  return Number.isFinite(v) ? clamp(Math.round(v)) : null;
+};
+export const isMy = (v) => typeof v === "string" && v.trim().toLowerCase() === "my";
+
+// Favorite positions: numbers (a position), `my` (each cover's own "MY" position) or { name, position, tilt }, kept
+// when they hold something to set.
 export const favoritesOf = (list) =>
   (Array.isArray(list) ? list : [])
     .map((f) => {
+      if (isMy(f)) return { name: "", position: null, tilt: null, my: true };
       if (typeof f === "number" || (typeof f === "string" && f.trim() !== "" && Number.isFinite(Number(f)))) return { name: "", position: clamp(Math.round(Number(f))), tilt: null };
       if (!f || typeof f !== "object") return null;
-      const position = f.position === undefined || f.position === null ? null : clamp(Math.round(Number(f.position)));
+      const my = isMy(f.position);
+      const position = my || f.position === undefined || f.position === null ? null : clamp(Math.round(Number(f.position)));
       const tilt = f.tilt === undefined || f.tilt === null ? null : clamp(Math.round(Number(f.tilt)));
-      if (!Number.isFinite(position ?? 0) || !Number.isFinite(tilt ?? 0) || (position === null && tilt === null)) return null;
-      return { name: f.name ? String(f.name) : "", position, tilt };
+      if (!Number.isFinite(position ?? 0) || !Number.isFinite(tilt ?? 0) || (position === null && tilt === null && !my)) return null;
+      return { name: f.name ? String(f.name) : "", position, tilt, ...(my ? { my } : {}) };
     })
     .filter(Boolean);
