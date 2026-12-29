@@ -41,13 +41,15 @@ export class CoverOverviewCard extends OvCard {
 
   // The full card reads the cover, with its own options.
   _reader(conf) {
-    const key = JSON.stringify(conf);
+    const { hidden, name, ...rest } = conf;
+    const { language, room_type, illustration_theme } = this._config;
+    const config = { type: "custom:cover-card", language, room_type, illustration_theme, ...rest };
+    const key = JSON.stringify(config);
     const readers = (this._readers ||= new Map());
     let card = readers.get(conf.entity);
     if (card?._ovKey !== key) {
-      const { hidden, name, ...rest } = conf;
       card = document.createElement("cover-card");
-      card.setConfig({ type: "custom:cover-card", language: this._config.language, ...rest });
+      card.setConfig(config);
       card._ovKey = key;
       readers.set(conf.entity, card);
     }
@@ -117,7 +119,7 @@ export class CoverOverviewCard extends OvCard {
       status: agg.text,
       tone: TONES[agg.cls],
       sub: [this._t("n_covers", { n: items.length }), pos.length ? this._t("average", { pct: card._pct(pos.reduce((a, b) => a + b, 0) / pos.length) }) : ""].filter(Boolean).join(" · "),
-      all: all.map((k) => ({ k, bare: true, icon: svgIcon(ICONS[moveIcon(k, this._group(items, k).map((x) => x.cover.cls))]), label: this._t(`${k}_all`) })),
+      all: all.map((k) => ({ k, bare: true, sure: this._group(items, k).some((x) => x.conf.confirm === true), icon: svgIcon(ICONS[moveIcon(k, this._group(items, k).map((x) => x.cover.cls))]), label: this._t(`${k}_all`) })),
     };
   }
 
@@ -125,8 +127,7 @@ export class CoverOverviewCard extends OvCard {
   _scene(items) {
     if (!items.length) return "";
     const lead = items[0].cover.cls;
-    const { room_type, illustration_theme } = this._config;
-    const card = this._reader({ ...items[0].conf, room_type, illustration_theme });
+    const { card } = items[0];
     // Those of the same place side by side: a gate is not drawn beside a curtain.
     const outside = OPEN_AIR.has(card._bannerArt([items[0].cover]).place);
     const { behind, front } = card._bannerArt(outside ? [items[0].cover] : items.filter((x) => !GUARDED.has(x.cover.cls) || x.cover.cls === lead).slice(0, 2).map((x) => x.cover));

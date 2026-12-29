@@ -3,10 +3,11 @@
 ## 1.21.0 - 2026-12-29
 
 ### Features
-- **Cover Overview** (`custom:cover-overview-card`): the covers of a room (`area`), of a list (`entities`) or of the whole home, one illustrated tile each, with its buttons and its position as a bar to drag. A tap on the rest of the tile unfolds the full card under the header.
+- **Cover Overview** (`custom:cover-overview-card`): the covers of a room (`area`), of a list (`entities`) or of the whole home, one illustrated tile each, with its buttons and its position as a bar to drag. A tap on the rest of the tile unfolds the full card under its row.
 - Its header is illustrated like the other cards' (`illustration: false` for the plain one), with how many covers are open, their average position, **Open all** and **Close all**, which never move a garage door, a gate, a door, a window nor a pool cover.
 - A room with a **single cover** gets that cover's own header, with its buttons and its bar, rather than a list of one.
 - Its visual editor lists the covers: drag them in the order you want, tap a picture to choose another one, hide one with its eye.
+- The page never jumps: a card unfolds under the row of its tile, and the tiles keep their places for a minute after they moved or the card was touched.
 
 ## 1.20.0 - 2026-12-28
 

@@ -77,7 +77,7 @@ The cards read the `cover` domain only, so they work with every integration that
 
 `custom:cover-overview-card` — The covers of `entities`, else of `area`, else of the whole home, one illustrated tile each.
 
-- **On a tile**: the cover drawn at its position, its position as a bar to drag, and its buttons (a garage door, a gate, a door or a window asks for a second tap, or as `confirm` says); a tap on the rest unfolds the **full card** under the header, folded back by its cross, Escape, a second tap or a click elsewhere; a long press opens the device's dialog
+- **On a tile**: the cover drawn at its position, its position as a bar to drag, and its buttons (a garage door, a gate or a door asks for a second tap, or as `confirm` says); a tap on the rest unfolds the **full card** under its row, folded back by its cross, Escape, a second tap or a click elsewhere; a long press opens the device's dialog
 - **Illustrated header**, like the other cards': the covers in their place, open ones first, how many are open, their average position, and **Open all** / **Close all**; `illustration: false` for the plain header
 - **Open all and Close all** never move a garage door, a gate, a barrier, a door, a window nor a pool cover
 - **A single device** gets a header of its own, with its buttons, rather than a list of one
@@ -289,7 +289,7 @@ entities:
 | `entities` | list | the ones found | The devices shown, in this order. An item is an entity id, or an object with `entity` and its options, which its unfolded card then has too: `name`, `hidden: true` (kept in the list, not shown), `device_class` (its picture), `invert`, `no_feedback`, `travel_time`, `favorites`, `confirm`… |
 | `exclude` | list | | Devices left out of the ones found (YAML only) |
 | `title` | string | the room's name | Card title |
-| `sort` | string | `state`, or `config` with `entities` | `state` (the moving and open ones first), `config` (the order of the list) or `name` |
+| `sort` | string | `state`, or `config` with `entities` | `state` (the moving and open ones first), `config` (the order of the list) or `name`. The tiles keep their places for a minute after they moved or the card was touched, and while one is unfolded: never under a finger about to tap again. |
 | `columns` | number | `2` | Tiles in a row, 1 to 4; one on a very narrow card |
 | `illustration` | boolean | `true` | The illustrated header (`false`: the plain header) |
 | `illustration_theme` | string | `auto` | `auto` (night with a dark theme), `day` or `night` |
