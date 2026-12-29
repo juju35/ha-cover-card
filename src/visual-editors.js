@@ -3,6 +3,7 @@
 // ---------------------------------------------------------------------------
 import { PICTURES } from "./core.js";
 import { clamp, lang, t } from "./helpers.js";
+import { isMy } from "./automatic-schedule.js";
 import { columnsOf } from "./illustrated-header.js";
 import { STRINGS } from "./i18n/strings.js";
 import { ROOM_TYPES } from "./room-scene.js";
@@ -31,7 +32,7 @@ export const LANGUAGES = [
   ["lv", "Latviešu"],
   ["el", "Ελληνικά"],
 ];
-export const FAVORITE_PRESETS = ["10", "25", "50", "75", "90"];
+export const FAVORITE_PRESETS = ["10", "25", "50", "75", "90", "my"];
 // The `columns` option in the editor, as strings (a select); 1 is the default and stays out of the YAML.
 export const COLUMN_CHOICES = ["1", "2", "3"];
 // The `confirm` option in the editor: unset (garage doors, gates and doors), true or false.
@@ -82,8 +83,9 @@ export const fromForm = (value, previous, toggles) => {
     .map((f) => Number(f))
     .filter((n) => Number.isFinite(n))
     .map((n) => clamp(Math.round(n)));
+  const my = Array.isArray(config.favorites) && config.favorites.some(isMy) ? ["my"] : [];
   delete config.favorites;
-  const favs = [...[...new Set(nums)].sort((a, b) => a - b), ...kept];
+  const favs = [...[...new Set(nums)].sort((a, b) => a - b), ...my, ...kept];
   if (favs.length) config.favorites = favs;
   if (config.device_class === "auto") delete config.device_class;
   if (config.invert === false) delete config.invert;
@@ -141,7 +143,7 @@ export class CoverEditorBase extends HTMLElement {
       { name: "close_condition", selector: { entity: { domain: ["binary_sensor", "input_boolean", "switch", "schedule"] } } },
       {
         name: "favorites",
-        selector: { select: { multiple: true, custom_value: true, mode: "dropdown", options: FAVORITE_PRESETS.map((v) => ({ value: v, label: `${v} %` })) } },
+        selector: { select: { multiple: true, custom_value: true, mode: "dropdown", options: FAVORITE_PRESETS.map((v) => ({ value: v, label: v === "my" ? "MY (Somfy)" : `${v} %` })) } },
       },
       { name: "columns", selector: { select: { mode: "dropdown", options: COLUMN_CHOICES.map((v) => ({ value: v, label: v })) } } },
       { type: "grid", name: "", schema: this.constructor.toggles.map(([name]) => ({ name, selector: { boolean: {} } })) },

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.23.0 - 2026-12-30
+
+### Features
+- **MY position as a favorite**: `my` in `favorites` moves a Somfy cover (Overkiz) to the MY position stored in its motor, and follows it when it changes. On a card of several covers, each goes to its own. Also in the visual editor, and with a name of yours (`{name: Shade, position: my}`).
+
 ## 1.22.1 - 2026-12-29
 
 ### Fixes

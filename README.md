@@ -50,7 +50,7 @@ The cards read the `cover` domain only, so they work with every integration that
 - While a cover moves, its scene **animates its own way** (rolling slats, swaying folds, blinking warning lamp, flowing air…) and a mark on the rail shows where it is going
 - **Tilt** slider and buttons for slats that tilt (venetian blinds, some shutters and awnings), shown only when the cover supports it; the slats are drawn as open as the cover says they are — its open and closed tilts or its slat angles when its integration describes them (`open_tilt_position`, `closed_tilt_positions`, `tilt_start_angle` / `tilt_end_angle`, Home Assistant 2026.12), else open at 100 and closed at 0
 - Open / Stop / Close buttons for the features each cover supports; Open is disabled once fully open, Close once fully closed (unless the cover only assumes its state, as a radio motor that reports nothing back), and the button of the way the cover moves gets the accent color
-- **Favorite positions**: one-tap buttons for a position, a tilt or both (`favorites`), per cover or for the whole group; the favorite reached is lit
+- **Favorite positions**: one-tap buttons for a position, a tilt or both (`favorites`), per cover or for the whole group, the **MY** position of Somfy motors (Overkiz) included; the favorite reached is lit
 - Several covers: **Open all / Stop / Close all** buttons for the covers that support them, and one foldable row per cover (folded rows unfold to the full detail, a click elsewhere folds them back), or a **grid of unfolded tiles** on 2 or 3 columns (`columns`), each with its picture slider and full-size buttons
 - **Pedestrian opening** of a gate (sliding or swing): a *Pedestrian* button next to Open, which presses the gate's own pedestrian button (found on its device by its name, as Nice, BFT or CAME controllers and many relay boards expose it) or moves the gate to a position (`pedestrian: 30`), or runs a script or a switch (`pedestrian: script.gate_walk`); lit while the gate stands at its pedestrian position, asking first like the other buttons
 - **Barrier** (a gate, or a cover without a device class, named *Barrier*, *Barrière*, *Schranke*, *Barrera*, *Sbarra*, *Slagboom*…): its striped arm lifts on its pivot with the position, its red lamp blinks while it moves and glows at night in the header; it asks before moving, like a gate
@@ -209,7 +209,7 @@ entities:
   - cover.living_room_bay_window
   - cover.living_room_patio_door
   - cover.bedroom_curtains
-favorites: [25, 75]
+favorites: [25, 75, my]        # my: the MY position of each Somfy motor (Overkiz)
 zoom: true
 ```
 
@@ -233,7 +233,7 @@ zoom: true
 | `no_feedback` | both | `false` | For a cover that never reports its real state (a radio **RTS** motor and the like): at rest it is drawn and badged **closed**, since its open/closed state is only assumed. While it moves it still animates, and the Open / Stop / Close buttons stay enabled. Set per cover (in its `entities` object) or for the whole card. Covers that report a position are unaffected |
 | `travel_time` | both | — | Seconds for a full course, closed to open (`20`): while the cover moves, the picture, the slider and the percentage follow the position estimated from the time since it started — for motors that report the position only once stopped (Somfy…) or never (`no_feedback`). A half-open cover closing with `travel_time: 10` slides down in 5 s; a position reported on the way restarts the estimate from it, the real position is shown again once it stops. Set per cover (in its `entities` object) or for the whole card |
 | `speed` | both | Device default | Speed sent when opening, closing or moving a cover (buttons, group buttons, favorites, pedestrian position and slider): `slow`, `medium` (or `normal`) or `fast`. Only a cover that can change its speed gets it, when its `supported_speeds` attribute lists that speed (Somfy io motors through Overkiz: `slow` and `fast`); the others move as before. Needs a Home Assistant version whose *Open cover* action has a *Speed* field. Set per cover (in its `entities` object) or for the whole card |
-| `favorites` | both | — | Favorite positions: numbers (a position in %) or objects with `name`, `position` and/or `tilt`. With one cover they are its favorites; with several, they move every cover that can take them |
+| `favorites` | both | — | Favorite positions: numbers (a position in %), `my` (the **MY** position stored in a Somfy motor, read from the *My position* number Overkiz gives the cover: each cover goes to its own, and the button follows it when you change it; nothing for a cover that has none) or objects with `name`, `position` (a number or `my`) and/or `tilt`. With one cover they are its favorites; with several, they move every cover that can take them |
 | `show_controls` | both | `true` | Open / Stop / Close buttons (and the tilt buttons) |
 | `show_group_controls` | both | `true` | Open all / Stop / Close all buttons above the rows of several covers (on the mini card, in its detailed view) |
 | `show_tilt` | both | `true` | Tilt slider and buttons, for the covers that support tilt |
