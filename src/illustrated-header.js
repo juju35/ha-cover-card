@@ -160,7 +160,7 @@ export class CoverBase extends HTMLElement {
     // The entities of the automatic schedule, the card's and every cover's.
     const sched = [this._config, ...items].flatMap((o) => SCHEDULE_KEYS.map((k) => o[k]).filter((v) => typeof v === "string" && v.includes(".")));
     // The "MY" positions, when a favorite goes there.
-    const my = [this._config, ...items].some((o) => favoritesOf(o.favorites).some((f) => f.my)) ? items.map((i) => h.states[myEntityOf(h, i.entity)]) : [];
+    const my = this._usesMy ? items.map((i) => h.states[myEntityOf(h, i.entity)]) : [];
     return [h.language, h.locale, h.areas, h.themes?.darkMode, ...my, ...reg, ...items.map((i) => h.states[i.entity]), ...sched.map((id) => h.states[id])];
   }
 
@@ -220,6 +220,8 @@ export class CoverBase extends HTMLElement {
     if (!config || typeof config !== "object") throw new Error("Invalid configuration");
     if (config.entities !== undefined && !Array.isArray(config.entities)) throw new Error("entities must be a list");
     this._config = { ...config };
+    // Read once here: `_deps` runs on every state change of the house.
+    this._usesMy = [config, ...(config.entities || [])].some((o) => favoritesOf(o?.favorites).some((f) => f.my));
     this.toggleAttribute?.("hide-title", config.show_title === false);
     this.toggleAttribute?.("hide-subtitle", config.show_subtitle === false);
     this._html = "";
