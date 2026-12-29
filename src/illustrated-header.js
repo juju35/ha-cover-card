@@ -835,13 +835,8 @@ export class CoverBase extends HTMLElement {
       </div>`;
   }
 
-  // The illustrated header: the title at the left, the covers drawn big at the right (their own pictures, positions
-  // and animations) in their place (a room, a facade, a drive, a garden…, that of the first cover), a ground strip edge to
-  // edge at the bottom. The round icon takes the
-  // state color; night follows the sun (or the dark theme), `illustration_theme` forces day or night.
-  _banner(items, agg, icon, label, clickable) {
-    // The state in the pill right after the title, the subtitle under them.
-    const sub = this._config.show_subtitle === false ? "" : this._subtitle(items);
+  // The picture of the header: the place of the covers (`behind`), and the covers themselves (`front`).
+  _bannerArt(items) {
     // One cover: large; several: side by side.
     const solo = items.length === 1;
     const covers = items
@@ -851,7 +846,6 @@ export class CoverBase extends HTMLElement {
         return `<div class="${cls}" data-for="${esc(i.id)}" style="${style}${solo ? `;--wider:${widerOf(i.cls)}` : ""}">${coverSvg(i.cls, { wide: solo })}</div>`;
       })
       .join("");
-    const zoom = this._zoomButton();
     const place = placeOf(items[0]?.cls);
     const night = isNight(this._hass, this._config);
     // The room asked for, for the covers seen from inside or on the front of the house: a gate or a garage door stays outdoors.
@@ -859,9 +853,28 @@ export class CoverBase extends HTMLElement {
     const room = asked === "none" || !OPEN_AIR.has(place) ? asked : null;
     const outside = !room && OPEN_AIR.has(place);
     const look = { place, lit: items.slice(0, BANNER_MAX).some((i) => !isOffline(i.s) && this._pictureOf(i, "").p > 0) && !["awning", "window_awning", "barrier"].includes(items[0]?.cls) };
+    return {
+      place,
+      night,
+      room,
+      outside,
+      behind: bannerScene({ wall: place, night, room, state: look, draw: (k) => placeScene(k, room ? { ...look, place: "room" } : look) }),
+      front: `<div class="bscene${solo ? " solo" : ""}" aria-hidden="true">${covers}</div>`,
+    };
+  }
+
+  // The illustrated header: the title at the left, the covers drawn big at the right (their own pictures, positions
+  // and animations) in their place (a room, a facade, a drive, a garden…, that of the first cover), a ground strip edge to
+  // edge at the bottom. The round icon takes the
+  // state color; night follows the sun (or the dark theme), `illustration_theme` forces day or night.
+  _banner(items, agg, icon, label, clickable) {
+    // The state in the pill right after the title, the subtitle under them.
+    const sub = this._config.show_subtitle === false ? "" : this._subtitle(items);
+    const zoom = this._zoomButton();
+    const { place, night, room, outside, behind, front } = this._bannerArt(items);
     return `
       <div class="banner at-${room ? "room" : place}${outside ? " open-air" : ""}${night ? " night" : ""}${zoom ? " zoomable" : ""}">
-        ${bannerScene({ wall: place, night, room, state: look, draw: (k) => placeScene(k, room ? { ...look, place: "room" } : look) })}
+        ${behind}
         <div class="htext">
           <div class="badge ${agg.cls}${clickable}" aria-label="${label}" title="${label}">${svgIcon(icon)}</div>
           <div class="titles">
@@ -872,7 +885,7 @@ export class CoverBase extends HTMLElement {
             ${sub ? `<div class="bsub">${esc(sub)}</div>` : ""}
           </div>
         </div>
-        <div class="bscene${solo ? " solo" : ""}" aria-hidden="true">${covers}</div>
+        ${front}
         <div class="ground" aria-hidden="true"></div>
         ${zoom}
       </div>`;

@@ -26,7 +26,8 @@ export const BASE_STYLE = `
           background: color-mix(in srgb, var(--c, var(--cc-ok)) 15%, transparent); color: var(--ink, var(--c, var(--cc-ok)));
           box-sizing: border-box; flex: 0 1 auto; min-width: 0; overflow: hidden; }
   .chip .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .header { display: flex; align-items: center; gap: 10px; padding: 12px 12px 0; }
+  /* Unfolded in the overview, whose close button stands at the end of the header; alone there, the overview is its header. */
+  .header { display: var(--ov-head, flex); align-items: center; gap: 10px; padding: 12px calc(12px + var(--ov-close, 0px)) 0 12px; }
   .badge { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center;
            background: color-mix(in srgb, var(--cc-accent) 16%, transparent); color: var(--cc-accent); transition: background-color .3s ease, color .3s ease; }
   .badge .icon { width: 24px; height: 24px; }

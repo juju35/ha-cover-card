@@ -3,6 +3,7 @@
 // exactly the same state: only the theme differs (checked by test/screenshots.test.mjs).
 
 const LIVING = ["cover.living_room_bay_window", "cover.living_room_patio_door", "cover.living_room_side_window"];
+const OVERVIEW = ["cover.living_room_bay_window", "cover.bedroom_curtains", "cover.office_blind", "cover.terrace_awning"];
 const ALL = [
   "cover.living_room_bay_window",
   "cover.office_blind",
@@ -55,6 +56,11 @@ export const shots = twins([
   // The opening percentage centred (`center_value`): the buttons keep the full width of the column.
   { file: "card-centered", type: "cover-card", width: 420, config: { entity: "cover.living_room_bay_window", center_value: true } },
   { file: "card-unavailable", type: "cover-card", width: 420, config: { entity: "cover.guest_room_shutter" } },
+  // The overview: its tiles, a cover unfolded, its plain header, a single cover.
+  { file: "overview-tiles", type: "cover-overview-card", width: 440, config: { entities: OVERVIEW } },
+  { file: "overview-open", type: "cover-overview-card", width: 440, config: { entities: OVERVIEW }, clicks: ['[data-k="o-cover.office_blind"]'] },
+  { file: "overview-plain", type: "cover-overview-card", width: 440, config: { entities: OVERVIEW, illustration: false } },
+  { file: "overview-single", type: "cover-overview-card", width: 440, config: { area: "bedroom" } },
   { file: "mini-card", type: "cover-mini-card", width: 400, config: { area: "living_room" } },
   // Another room behind the cover
   { file: "mini-card-room", type: "cover-mini-card", width: 400, config: { entity: "cover.bedroom_curtains", room_type: "bedroom" } },

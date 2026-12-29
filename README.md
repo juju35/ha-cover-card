@@ -73,6 +73,26 @@ The cards read the `cover` domain only, so they work with every integration that
 - Light and dark mode, `prefers-reduced-motion` honoured, English, French, German, Spanish, Serbian (Cyrillic and Latin), Italian, Dutch, European Portuguese, Polish, Romanian, Danish, Swedish, Bulgarian, Russian, Ukrainian, Hungarian, Slovak, Czech, Slovenian, Latvian and Greek
 - Single file, no external dependency
 
+### Cover Overview
+
+`custom:cover-overview-card` — The covers of `entities`, else of `area`, else of the whole home, one illustrated tile each.
+
+- **On a tile**: the cover drawn at its position, its position as a bar to drag, and its buttons (a garage door, a gate or a door asks for a second tap, or as `confirm` says); a tap on the rest unfolds the **full card** under its row, folded back by its cross, Escape, a second tap or a click elsewhere; a long press opens the device's dialog
+- **Illustrated header**, like the other cards': the covers in their place, open ones first, how many are open, their average position, and **Open all** / **Close all**; `illustration: false` for the plain header
+- **Open all and Close all** never move a garage door, a gate, a barrier, a door, a window nor a pool cover
+- **A single device** gets a header of its own, with its buttons, rather than a list of one
+- **Its visual editor** lists the devices: drag them in the order you want (or move them with ↑ and ↓), tap a picture to choose another one, hide one with its eye
+
+| Overview | Unfolded |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-cover-card/main/screenshots/overview-tiles.png" alt="The overview" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cover-card/main/screenshots/overview-open.png" alt="A device unfolded" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-cover-card/main/screenshots/overview-tiles-dark.png" alt="The overview, dark theme" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cover-card/main/screenshots/overview-open-dark.png" alt="A device unfolded, dark theme" width="400"> |
+
+| `illustration: false` | A single device |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-cover-card/main/screenshots/overview-plain.png" alt="The overview without its picture" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cover-card/main/screenshots/overview-single.png" alt="A single device" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-cover-card/main/screenshots/overview-plain-dark.png" alt="The overview without its picture, dark theme" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-cover-card/main/screenshots/overview-single-dark.png" alt="A single device, dark theme" width="400"> |
+
 ## Supported integrations
 
 Every integration that provides `cover` entities: the cards use only the cover services (`open_cover`, `close_cover`, `stop_cover`, `set_cover_position`, the tilt services) and the standard attributes (`current_position`, `current_tilt_position`, `supported_features`, `device_class`). For example:
@@ -245,6 +265,36 @@ Per-cover options, in an object of `entities`:
 | `light` | Light of this pergola (same as above) |
 | `favorites` | Favorite positions of this cover (same form as above), shown in its detail |
 | `open_time`, `close_time`, `open_condition`, `close_condition` | Automatic schedule of this cover (same forms as above), shown in its detail; when it sets a time, it replaces the card's for this cover |
+
+### Cover Overview options
+
+```yaml
+type: custom:cover-overview-card
+area: living_room
+
+# The covers of a list, in its order
+type: custom:cover-overview-card
+title: Front of the house
+entities:
+  - cover.bay_window
+  - entity: cover.kitchen
+    name: Kitchen
+    device_class: hinged
+    invert: true
+```
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `area` | string | the whole home | The room whose devices are shown |
+| `entities` | list | the ones found | The devices shown, in this order. An item is an entity id, or an object with `entity` and its options, which its unfolded card then has too: `name`, `hidden: true` (kept in the list, not shown), `device_class` (its picture), `invert`, `no_feedback`, `travel_time`, `favorites`, `confirm`… |
+| `exclude` | list | | Devices left out of the ones found (YAML only) |
+| `title` | string | the room's name | Card title |
+| `sort` | string | `state`, or `config` with `entities` | `state` (the moving and open ones first), `config` (the order of the list) or `name`. The tiles keep their places for a minute after they moved or the card was touched, and while one is unfolded: never under a finger about to tap again. |
+| `columns` | number | `2` | Tiles in a row, 1 to 4; one on a very narrow card |
+| `illustration` | boolean | `true` | The illustrated header (`false`: the plain header) |
+| `illustration_theme` | string | `auto` | `auto` (night with a dark theme), `day` or `night` |
+| `room_type` | string | `default` | The room of the header, as on the other cards |
+| `language` | string | Home Assistant's | The card's language |
 
 ## Screenshots
 
