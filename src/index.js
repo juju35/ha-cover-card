@@ -17,4 +17,7 @@ import "./room-furniture.js";
 import "./room-scene.js";
 import "./illustrated-header.js";
 import "./visual-editors.js";
+import "./overview-base.js";
+import "./overview-editor.js";
+import "./overview-card.js";
 import "./register.js";
