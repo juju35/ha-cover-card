@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.24.0 - 2026-12-30
+
+### Features
+- **Overview in a room of House Card**: the model each device is drawn as can be chosen in the visual editor of House Card, among the pictures of this card.
+
 ## 1.23.0 - 2026-12-30
 
 ### Features
