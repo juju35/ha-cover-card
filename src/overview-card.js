@@ -31,6 +31,11 @@ export class CoverOverviewCard extends OvCard {
     .pic .cv.off .scene { filter: grayscale(1); opacity: .5; }
     .icon { fill: currentColor; }`;
 
+  // The drawings a device of `entities` can have, for a page that lets them be chosen (see the editor).
+  static pictures(asked) {
+    return CoverOverviewCardEditor.pictures(asked);
+  }
+
   _t(key, vars) {
     return t(this._hass, this._config, key === "ov_title" ? "covers" : key, vars);
   }
