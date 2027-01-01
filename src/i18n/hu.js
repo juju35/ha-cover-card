@@ -108,6 +108,7 @@ export default {
   speed_fast: "Gyors",
   e_travel_time: "Futási idő (s)",
   h_travel_time: "Másodperc egy teljes úthoz zárttól nyitottig: mozgás közben a kép a becsült pozíciót követi (olyan motoroknál, amelyek csak megálláskor jelentik a pozíciót, mint a Somfy)",
+  e_animations: "Animációk",
   e_illustration: "Animált illusztráció",
   e_illustration_theme: "Az illusztráció témája",
   theme_auto: "Automatikus: éjszaka sötét témával, nappal világos témával",

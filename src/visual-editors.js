@@ -197,6 +197,7 @@ export class CoverEditorBase extends HTMLElement {
 // The toggles of the full card; the mini card's detailed view is the full card, so its editor has them all too.
 export const CARD_TOGGLES = [
   ["illustration", true],
+  ["animations", true],
   ["show_title", true],
   ["show_subtitle", true],
   ["show_controls", true],

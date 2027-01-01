@@ -108,6 +108,7 @@ export default {
   speed_fast: "Rápida",
   e_travel_time: "Tempo de curso (s)",
   h_travel_time: "Segundos para um curso completo, de fechado a aberto: durante o movimento, a imagem segue a posição estimada (motores que só comunicam a posição quando param, como Somfy)",
+  e_animations: "Animações",
   e_illustration: "Ilustração animada",
   e_illustration_theme: "Tema da ilustração",
   theme_auto: "Automático: noite com um tema escuro, dia com um tema claro",

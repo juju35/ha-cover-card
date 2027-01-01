@@ -108,6 +108,7 @@ export default {
   speed_fast: "Schnell",
   e_travel_time: "Laufzeit (s)",
   h_travel_time: "Sekunden für einen vollen Lauf von geschlossen bis offen: während der Bewegung folgt das Bild der daraus geschätzten Position (Motoren, die die Position erst im Stillstand melden, wie Somfy)",
+  e_animations: "Animationen",
   e_illustration: "Animierte Illustration",
   e_illustration_theme: "Thema der Illustration",
   theme_auto: "Automatisch: Nacht bei dunklem Thema, Tag bei hellem Thema",
