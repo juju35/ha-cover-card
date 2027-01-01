@@ -108,6 +108,7 @@ export default {
   speed_fast: "Hurtig",
   e_travel_time: "Køretid (s)",
   h_travel_time: "Sekunder for en fuld kørsel fra lukket til åben: mens den bevæger sig, følger billedet den anslåede position (motorer, der først melder positionen ved stop, som Somfy)",
+  e_animations: "Animationer",
   e_illustration: "Animeret illustration",
   e_illustration_theme: "Illustrationens tema",
   theme_auto: "Automatisk: nat med et mørkt tema, dag med et lyst tema",

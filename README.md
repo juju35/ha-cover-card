@@ -225,6 +225,7 @@ zoom: true
 | `area` | both | — | An area (its id or its name): every cover of the area is added, after `entity` and `entities` (hidden entities left out) |
 | `title` | both | Cover name, area name or "Covers" | Card title |
 | `illustration` | both | `true` | Illustrated header: the covers, large, in front of a quiet place, the state-colored icon. `false` shows the classic header (tinted icon, title, status chip) |
+| `animations` | both | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | both | `auto` | Day or night picture of the illustrated header: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` forces it |
 | `room_type` | both | — | The place behind the covers of the illustrated header. Not set: the usual one, by kind of cover. A gate, a garage door or a pergola stays outdoors, whatever the room. `none`: a plain wall; or a room, with its walls, its floor and its furniture: `living`, `kitchen`, `dining`, `bedroom`, `kids`, `nursery`, `teen`, `guest`, `bathroom`, `toilets`, `hallway`, `entry`, `office`, `laundry`, `garage`, `workshop`, `cellar`, `attic`, `cinema`, `gym`, `games`, `loggia`, `veranda`, `terrace`, `garden`, `pool` |
 | `show_title` | both | `true` | Show the title in the header |
@@ -296,6 +297,7 @@ entities:
 | `columns` | number | `2` | Tiles in a row, 1 to 4; one on a very narrow card |
 | `fold` | boolean / `auto` | — | Folds the card on its header, with the button of the mini cards: `true` folded, `false` unfolded, `auto` unfolded when a cover is open or moving, or something is wrong. A single device then has the header of a list. Not set, nothing folds. **YAML only** |
 | `illustration` | boolean | `true` | The illustrated header (`false`: the plain header) |
+| `animations` | boolean | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | string | `auto` | `auto` (night with a dark theme), `day` or `night` |
 | `room_type` | string | `default` | The room of the header, as on the other cards |
 | `language` | string | Home Assistant's | The card's language |

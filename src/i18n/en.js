@@ -108,6 +108,7 @@ export default {
   speed_fast: "Fast",
   e_travel_time: "Course time (s)",
   h_travel_time: "Seconds for a full course, closed to open: while the cover moves, the picture follows the position estimated from it (motors that report the position only once stopped, like Somfy)",
+  e_animations: "Animations",
   e_illustration: "Animated illustration",
   e_illustration_theme: "Illustration theme",
   theme_auto: "Automatic: night with a dark theme, day with a light theme",

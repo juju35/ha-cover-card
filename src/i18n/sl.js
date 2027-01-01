@@ -108,6 +108,7 @@ export default {
   speed_fast: "Hitra",
   e_travel_time: "Čas hoda (s)",
   h_travel_time: "Sekunde za celoten hod od zaprtega do odprtega: med premikanjem slika sledi ocenjenemu položaju (motorji, ki položaj sporočijo šele ob ustavitvi, kot Somfy)",
+  e_animations: "Animacije",
   e_illustration: "Animirana ilustracija",
   e_illustration_theme: "Tema ilustracije",
   theme_auto: "Samodejno: noč s temno temo, dan s svetlo temo",

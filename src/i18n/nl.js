@@ -108,6 +108,7 @@ export default {
   speed_fast: "Snel",
   e_travel_time: "Looptijd (s)",
   h_travel_time: "Seconden voor een volledige slag, van dicht naar open: tijdens het bewegen volgt de afbeelding de daaruit geschatte positie (motoren die de positie pas bij stilstand melden, zoals Somfy)",
+  e_animations: "Animaties",
   e_illustration: "Geanimeerde illustratie",
   e_illustration_theme: "Thema van de illustratie",
   theme_auto: "Automatisch: nacht met een donker thema, dag met een licht thema",

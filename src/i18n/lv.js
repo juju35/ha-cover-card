@@ -108,6 +108,7 @@ export default {
   speed_fast: "Ātrs",
   e_travel_time: "Gājiena laiks (s)",
   h_travel_time: "Sekundes pilnam gājienam no aizvērta līdz atvērtam: kustības laikā attēls seko aprēķinātajai pozīcijai (motori, kas pozīciju ziņo tikai pēc apstāšanās, kā Somfy)",
+  e_animations: "Animācijas",
   e_illustration: "Animēta ilustrācija",
   e_illustration_theme: "Ilustrācijas motīvs",
   theme_auto: "Automātiski: nakts ar tumšu tēmu, diena ar gaišu tēmu",

@@ -108,6 +108,7 @@ export default {
   speed_fast: "Szybka",
   e_travel_time: "Czas przejazdu (s)",
   h_travel_time: "Sekundy na pełny przejazd od zamkniętego do otwartego: w trakcie ruchu obraz podąża za szacowaną pozycją (silniki, które podają pozycję dopiero po zatrzymaniu, jak Somfy)",
+  e_animations: "Animacje",
   e_illustration: "Animowana ilustracja",
   e_illustration_theme: "Motyw ilustracji",
   theme_auto: "Automatycznie: noc przy ciemnym motywie, dzień przy jasnym motywie",

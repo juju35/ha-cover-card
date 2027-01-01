@@ -108,6 +108,7 @@ export default {
   speed_fast: "Snabb",
   e_travel_time: "Gångtid (s)",
   h_travel_time: "Sekunder för en hel gång från stängd till öppen: medan den rör sig följer bilden den uppskattade positionen (motorer som rapporterar positionen först när de stannat, som Somfy)",
+  e_animations: "Animationer",
   e_illustration: "Animerad illustration",
   e_illustration_theme: "Illustrationens tema",
   theme_auto: "Automatiskt: natt med ett mörkt tema, dag med ett ljust tema",

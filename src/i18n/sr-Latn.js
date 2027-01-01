@@ -108,6 +108,7 @@ export default {
   speed_fast: "Brzo",
   e_travel_time: "Vreme hoda (s)",
   h_travel_time: "Sekunde za pun hod, od zatvorenog do otvorenog: dok se kreće, slika prati procenjeni položaj (motori koji položaj javljaju tek kad stanu, kao Somfy)",
+  e_animations: "Animacije",
   e_illustration: "Animirana ilustracija",
   e_illustration_theme: "Tema ilustracije",
   theme_auto: "Automatski: noć uz tamnu temu, dan uz svetlu temu",

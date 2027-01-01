@@ -108,6 +108,7 @@ export default {
   speed_fast: "Rapidă",
   e_travel_time: "Timp de cursă (s)",
   h_travel_time: "Secunde pentru o cursă completă, de la închis la deschis: în timpul mișcării, imaginea urmează poziția estimată (motoare care raportează poziția doar la oprire, ca Somfy)",
+  e_animations: "Animații",
   e_illustration: "Ilustrație animată",
   e_illustration_theme: "Tema ilustrației",
   theme_auto: "Automat: noapte cu o temă întunecată, zi cu o temă luminoasă",

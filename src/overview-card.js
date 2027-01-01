@@ -18,7 +18,7 @@ const RANKS = { crit: 0, idle: 0, ok: 1, warn: 2, active: 3 };
 export class CoverOverviewCard extends OvCard {
   static tag = "cover-overview-card";
   static full = "cover-card";
-  static defaults = { illustration: true, illustration_theme: "auto", room_type: "default", columns: 2 };
+  static defaults = { illustration: true, animations: true, illustration_theme: "auto", room_type: "default", columns: 2 };
   static styles = `${SCENE_STYLE}${BANNER_STYLE}
     .banner { background: var(--wall); }
     .banner .acts { gap: 8px; }
@@ -37,7 +37,7 @@ export class CoverOverviewCard extends OvCard {
   }
 
   _t(key, vars) {
-    return t(this._hass, this._config, key === "ov_title" ? "covers" : key, vars);
+    return t(this._hass, this._config, key === "ov_title" ? "covers" : /^(illustration|illustration_theme|room_type|animations)$/.test(key) ? `e_${key}` : key, vars);
   }
 
   _found() {
@@ -47,8 +47,8 @@ export class CoverOverviewCard extends OvCard {
   // The full card reads the cover, with its own options.
   _reader(conf) {
     const { hidden, name, ...rest } = conf;
-    const { language, room_type, illustration_theme } = this._config;
-    const config = { type: "custom:cover-card", language, room_type, illustration_theme, ...rest };
+    const { language, room_type, illustration_theme, animations } = this._config;
+    const config = { type: "custom:cover-card", language, room_type, illustration_theme, animations, ...rest };
     const key = JSON.stringify(config);
     const readers = (this._readers ||= new Map());
     let card = readers.get(conf.entity);
@@ -175,6 +175,7 @@ export const CoverOverviewCardEditor = ovEditor({
     { name: "sort", selector: choice(tr, ["config", "state", "name"], "ov_sort_") },
     { name: "columns", selector: { number: { min: 1, max: 4, mode: "slider" } } },
     { name: "illustration", selector: { boolean: {} } },
+    { name: "animations", selector: { boolean: {} } },
     { name: "illustration_theme", selector: choice(tr, ["auto", "day", "night"], "theme_") },
     { name: "room_type", selector: choice(tr, ["default", ...ROOM_TYPES], "room_") },
   ],

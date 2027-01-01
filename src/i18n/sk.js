@@ -108,6 +108,7 @@ export default {
   speed_fast: "Rýchla",
   e_travel_time: "Čas chodu (s)",
   h_travel_time: "Sekundy na celý chod od zatvoreného po otvorený: počas pohybu obrázok sleduje odhadovanú polohu (motory, ktoré hlásia polohu až po zastavení, ako Somfy)",
+  e_animations: "Animácie",
   e_illustration: "Animovaná ilustrácia",
   e_illustration_theme: "Téma ilustrácie",
   theme_auto: "Automaticky: noc s tmavou témou, deň so svetlou témou",
