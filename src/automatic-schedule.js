@@ -284,3 +284,25 @@ export const favoritesOf = (list) =>
       return { name: f.name ? String(f.name) : "", position, tilt, ...(my ? { my } : {}) };
     })
     .filter(Boolean);
+
+// `expected` of a cover (#94): { entity, tolerance, delay, pause }, or the entity alone. Null without an entity.
+export const expectedOf = (value) => {
+  const x = typeof value === "string" ? { entity: value } : value;
+  if (!x || typeof x !== "object" || typeof x.entity !== "string" || !x.entity.includes(".")) return null;
+  const at = (v, def) => (v !== undefined && v !== null && v !== "" && Number(v) >= 0 ? Number(v) : def);
+  return { entity: x.entity, tolerance: at(x.tolerance, 3), delay: at(x.delay, 30), pause: typeof x.pause === "string" ? x.pause : null };
+};
+
+// Where a cover should be against where it is, once still: { kind, target, due }. `kind`: "ok" within the tolerance, "off"
+// beyond it, "none" when it cannot be told — a position that is missing or only assumed, a target that is no number, a
+// pause, a cover on its way or stopped (or asked elsewhere) since less than the delay: `due` is then when it can be.
+export const checkPosition = (x, { cover, position, target, paused, noFeedback }, now) => {
+  const none = { kind: "none", target: null, due: null };
+  if (!cover || isOffline(cover) || position === null || noFeedback || cover.attributes?.assumed_state === true || paused) return none;
+  const want = target && target.state !== "" ? Number(target.state) : Number.NaN;
+  if (!Number.isFinite(want) || want < 0 || want > 100 || isMoving(cover)) return none;
+  const since = Math.max(...[cover.last_changed, cover.last_updated, target.last_changed].map((d) => Date.parse(d)).filter(Number.isFinite), 0);
+  const due = since + x.delay * 1000;
+  if (due > now) return { ...none, due };
+  return { kind: Math.abs(position - want) <= x.tolerance ? "ok" : "off", target: Math.round(want), due: null };
+};

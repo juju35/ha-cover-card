@@ -19,6 +19,12 @@ export const BASE_STYLE = `
   .ok { --c: var(--cc-ok); } .warn { --c: var(--cc-warn); } .crit { --c: var(--cc-crit); } .idle { --c: var(--cc-idle); } .active { --c: var(--cc-active); }
   /* Texts in a state color are mixed with the text color: tinted, and readable at 4.5:1 in both themes. */
   .ok, .warn, .crit, .idle, .active { --ink: color-mix(in srgb, var(--c) 40%, var(--primary-text-color, #212121)); }
+  /* Where the cover should be (expected): a mark and a few words, never a colour alone. */
+  .check { --k: var(--secondary-text-color, #727272); display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-width: 0; align-self: flex-start; box-sizing: border-box; margin-top: 2px; padding: 0 8px;
+           border-radius: 9px; font-size: 11px; font-weight: 500; line-height: 18px; background: color-mix(in srgb, var(--k) 14%, transparent); color: color-mix(in srgb, var(--k) 50%, var(--primary-text-color)); }
+  .check span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .check i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--k); }
+  .check.ok { --k: var(--cc-ok); } .check.off { --k: var(--cc-warn); }
   .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--c, var(--cc-ok)); flex: none; display: inline-block; }
   .active .dot { animation: cc-dot 1s ease-in-out infinite alternate; }
   @keyframes cc-dot { from { opacity: 1; } to { opacity: .3; } }
@@ -223,6 +229,9 @@ export const MINI_STYLE = `
   .thumb .visual { width: 44px; height: 53px; }
   .thumb .visual .scene { filter: drop-shadow(0 2px 4px rgba(0,0,0,.18)); }
   .thumb .tname { font-size: 11px; color: var(--secondary-text-color); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .thumb .check { align-self: center; padding: 0 5px; line-height: 15px; text-align: center; }
+  .thumb .check i { display: none; }
+  .thumb .check span { white-space: normal; }
   .thumb .tval { font-size: 12px; font-weight: 500; color: var(--ink); white-space: nowrap; }
   .single { display: flex; align-items: center; gap: 12px; }
   .sinfo { flex: 1; min-width: 0; cursor: pointer; }

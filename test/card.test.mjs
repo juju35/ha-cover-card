@@ -1176,3 +1176,37 @@ test("favorites: my, the position stored in each Somfy motor", () => {
   assert.deepEqual([...cc.toForm({ entity: BAY, favorites: [25, "my"] }, toggles).favorites], ["25", "my"]);
   assert.deepEqual(plain(cc.fromForm({ entities: [BAY], favorites: ["my", "75"] }, {}, toggles).favorites), [75, "my"]);
 });
+
+test("expected: as expected, apart, or not checked, and nothing sent (#94)", () => {
+  const now = Date.parse("2026-06-01T12:00:00Z");
+  const ago = (s) => new Date(now - s * 1000).toISOString();
+  const cover = (state, attributes = {}, s = 600) => ({ state, attributes, last_changed: ago(s), last_updated: ago(s) });
+  const target = (state, s = 600) => ({ state, last_changed: ago(s) });
+  const x = cc.expectedOf({ entity: "input_number.target" });
+  assert.deepEqual(plain(x), { entity: "input_number.target", tolerance: 3, delay: 30, pause: null });
+  const check = (o) => plain(cc.checkPosition(o.x ?? x, { cover: cover("open"), position: 48, target: target("50"), paused: false, noFeedback: false, ...o }, now));
+  assert.equal(check({}).kind, "ok");
+  assert.equal(check({ position: 47 }).kind, "ok");
+  assert.deepEqual(check({ position: 46 }), { kind: "off", target: 50, due: null });
+  assert.equal(check({ position: 20 }).kind, "off");
+  assert.equal(check({ position: 46, x: cc.expectedOf({ entity: "input_number.target", tolerance: 5 }) }).kind, "ok");
+  for (const o of [{ position: null }, { paused: true }, { noFeedback: true }, { cover: cover("opening") }, { cover: cover("unavailable") }, { cover: cover("open", { assumed_state: true }) }, { target: target("unavailable") }, { target: target("") }, { target: target("120") }, { target: undefined }])
+    assert.equal(check(o).kind, "none", JSON.stringify(o));
+  // Just stopped, or a target just changed: told once the delay is over.
+  assert.deepEqual(check({ cover: cover("open", {}, 10) }), { kind: "none", target: null, due: now + 20000 });
+  assert.equal(check({ target: target("50", 29) }).due, now + 1000);
+  for (const bad of [null, "", "target", { tolerance: 3 }, 50]) assert.equal(cc.expectedOf(bad), null);
+});
+
+test("expected on the cards: the single cover, a row and the mini card (#94)", () => {
+  const old = "2020-01-01T00:00:00Z";
+  const hass = makeHass();
+  hass.states = { ...hass.states, [BAY]: { ...hass.states[BAY], state: "open", last_changed: old, last_updated: old, attributes: { ...hass.states[BAY].attributes, current_position: 20 } }, "input_number.target": { entity_id: "input_number.target", state: "50", attributes: {}, last_changed: old } };
+  const mark = (config, Card = cc.CoverCard) => /class="check (\w+)"><i><\/i><span>([^<]*)</.exec(html(newCard(Card, config, hass)))?.slice(1).join(" ");
+  assert.equal(mark({ entity: BAY, expected: "input_number.target" }), "off Expected 50%");
+  assert.equal(mark({ entities: [{ entity: BAY, expected: { entity: "input_number.target", tolerance: 30 } }, BLIND] }), "ok As expected");
+  assert.equal(mark({ entity: BAY, expected: "input_number.target" }, cc.CoverMiniCard), "off Expected 50%");
+  assert.equal(mark({ entities: [BAY, BLIND], expected: "input_number.target" }), undefined, "one target is not for several covers");
+  assert.equal(mark({ entity: BAY }), undefined);
+  assert.deepEqual(plain(hass.calls ?? []), []);
+});

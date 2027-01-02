@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- **Expected position**: with `expected` on a cover (a target, a tolerance, a delay and an optional pause), the card says *As expected*, *Expected 50%* or *Not checked* once the cover is still. A position that is missing or only assumed is never judged, and nothing is ever sent (#94).
+
 ## 1.25.0 - 2027-01-01
 
 ### Features
