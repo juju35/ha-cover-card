@@ -5,7 +5,7 @@ import { placeScene } from "./scene-places.js";
 import { SCENE_STYLES, bannerScene, fitScene } from "./scene-banner.js";
 import { F, GUARDED, ICONS, SECURED } from "./core.js";
 import { clamp, esc, fmtPct, intlLocale, t } from "./helpers.js";
-import { SCHEDULE_KEYS, SCHEDULE_WORDS, TIME_RE, TRAVEL_MOVES, TRAVEL_TICK_MS, areaOf, classOf, dayDiff, estimate, favoritesOf, fmtTime, has, hasTilt, isMoving, isOffline, itemsOf, myEntityOf, myPositionOf, nameOf, numAttr, pedestrianOf, positionOf, scheduleOf, speedOf, stateClass, svgIcon, tiltOf, tiltOpenness, travelTimeOf, whenOf } from "./automatic-schedule.js";
+import { SCHEDULE_KEYS, SCHEDULE_WORDS, TIME_RE, TRAVEL_MOVES, TRAVEL_TICK_MS, areaOf, checkPosition, classOf, dayDiff, estimate, expectedOf, favoritesOf, fmtTime, has, hasTilt, isMoving, isOffline, itemsOf, myEntityOf, myPositionOf, nameOf, numAttr, pedestrianOf, positionOf, scheduleOf, speedOf, stateClass, svgIcon, tiltOf, tiltOpenness, travelTimeOf, whenOf } from "./automatic-schedule.js";
 import { AXES, SCENE_STYLE, axisOf, coverSvg, moveIcon } from "./pictures.js";
 import { BASE_STYLE, CONFIRM_GUARD_MS, DIALOG_STYLE, FOCUS_SELECTOR, FULL_STYLE, GROUP_ACTIONS, HOLD_MS, KEY_COMMIT_MS, MINI_STYLE, SERVICES, TARGET_MS, focusKey, isOutside, watchOutside } from "./styles.js";
 import { OPEN_AIR, placeOf, widerOf } from "./scene.js";
@@ -161,6 +161,9 @@ export class CoverBase extends HTMLElement {
     const sched = [this._config, ...items].flatMap((o) => SCHEDULE_KEYS.map((k) => o[k]).filter((v) => typeof v === "string" && v.includes(".")));
     // The "MY" positions, when a favorite goes there.
     const my = this._usesMy ? items.map((i) => h.states[myEntityOf(h, i.entity)]) : [];
+    // What a cover is compared with.
+    const checks = [this._config, ...items].map((o) => expectedOf(o.expected)).flatMap((x) => (x ? [x.entity, x.pause] : []));
+    sched.push(...checks.filter(Boolean));
     return [h.language, h.locale, h.areas, h.themes?.darkMode, ...my, ...reg, ...items.map((i) => h.states[i.entity]), ...sched.map((id) => h.states[id])];
   }
 
@@ -196,6 +199,8 @@ export class CoverBase extends HTMLElement {
   }
 
   disconnectedCallback() {
+    clearTimeout(this._checkTimer);
+    this._checkDue = null;
     this._outside?.off();
     this._pillResize?.disconnect();
     this._pillWidth = null;
@@ -287,6 +292,8 @@ export class CoverBase extends HTMLElement {
         invert: Boolean(i.invert ?? this._config.invert),
         speed: speedOf(s, i.speed ?? this._config.speed),
         name: nameOf(this._hass, i.entity, i.name),
+        // Where it should be (`expected`): its own, else the card's when it is its only cover.
+        expected: expectedOf(i.expected ?? (items.length === 1 ? this._config.expected : null)),
         // A cover's own favorites, else the card's (on a card of several covers, the card's apply to all of them).
         favorites: i.favorites !== undefined ? favoritesOf(i.favorites) : items.length === 1 ? cardFavs : [],
         // Its automatic schedule: its own, else the card's when it is the card's only cover (on a card of several
@@ -462,6 +469,29 @@ export class CoverBase extends HTMLElement {
   _posOf(item) {
     const p = positionOf(item.s);
     return item.invert && p !== null ? 100 - p : p;
+  }
+
+  // Whether the cover is where it should be (#94), told once it is still. Read only: nothing is sent for it.
+  _check(item) {
+    const x = item.expected;
+    if (!x) return null;
+    const now = Date.now();
+    const on = this._hass.states[x.pause]?.state === "on";
+    const res = checkPosition(x, { cover: this._hass.states[item.id], position: this._pos(item), target: this._hass.states[x.entity], paused: on, noFeedback: item.noFeedback }, now);
+    // Drawn again when the delay is over, as nothing changes by then.
+    if (res.due !== null && !(this._checkDue <= res.due && this._checkDue > now)) {
+      clearTimeout(this._checkTimer);
+      this._checkDue = res.due;
+      this._checkTimer = setTimeout(() => this._connected && this._update(), res.due - now + 50);
+      this._checkTimer.unref?.();
+    }
+    const text = res.kind === "ok" ? this._t("as_expected") : res.kind === "off" ? this._t("expected_at", { p: this._pct(res.target) }) : this._t("not_checked");
+    return { ...res, text };
+  }
+
+  _checkLine(item) {
+    const k = this._check(item);
+    return k ? `<div class="check ${k.kind}"><i></i><span>${esc(k.text)}</span></div>` : "";
   }
 
   // Whether the cover is drawn and badged open: mirrored for an inverted cover, moving states stay open.
@@ -1186,7 +1216,7 @@ export class CoverCard extends CoverBase {
     const controls = c.show_controls !== false && s && !inRow ? `<div class="controls">${this._buttons(item)}</div>` : "";
     return `<div class="hero">
         ${this._visual(item)}
-        <div class="info${c.center_value ? " center" : ""}">${value}${controls}</div>
+        <div class="info${c.center_value ? " center" : ""}">${value}${inRow ? "" : this._checkLine(item)}${controls}</div>
       </div>
       ${this._tilt(item)}
       ${this._schedule(item.schedule, false, item.cls)}
@@ -1251,7 +1281,7 @@ export class CoverCard extends CoverBase {
         <div class="item-head">
           <div class="toggle ${cls}" role="button" tabindex="0" data-action="toggle" data-entity="${esc(item.id)}" aria-expanded="${open}">
             <span class="mbadge">${svgIcon(icon)}</span>
-            <span class="txt"><div class="iname">${esc(item.name)}</div><div class="istate">${esc(state)}</div></span>
+            <span class="txt"><div class="iname">${esc(item.name)}</div><div class="istate">${esc(state)}</div>${this._checkLine(item)}</span>
             ${svgIcon(ICONS.chevron_down, "chevron")}
           </div>
           ${ctrl}
@@ -1351,7 +1381,7 @@ export class CoverMiniCard extends CoverCard {
         ${this._header([item])}
         <div class="content">
           <div class="single">
-            <div class="sinfo clickable" role="button" tabindex="0" data-entity="${esc(item.id)}"><div class="sval">${esc(value)}</div>${stateLine}</div>
+            <div class="sinfo clickable" role="button" tabindex="0" data-entity="${esc(item.id)}"><div class="sval">${esc(value)}</div>${stateLine}${this._checkLine(item)}</div>
             ${buttons}
           </div>
           ${this._schedule(item.schedule, true, item.cls)}
@@ -1369,10 +1399,10 @@ export class CoverMiniCard extends CoverCard {
     if (items.length === 1) return this._single(items[0]);
     const thumbs = items
       .map((i) => {
-        const label = esc(`${i.name}: ${this._valueText(i)}`);
+        const label = esc([`${i.name}: ${this._valueText(i)}`, this._check(i)?.text].filter(Boolean).join(" · "));
         return `<div class="thumb ${stateClass(i.s, i.cls)}" role="button" tabindex="0" data-entity="${esc(i.id)}" title="${label}" aria-label="${label}">
           ${this._visual(i, { slider: false })}
-          <div class="tname">${esc(i.name)}</div><div class="tval">${esc(this._valueText(i))}</div></div>`;
+          <div class="tname">${esc(i.name)}</div><div class="tval">${esc(this._valueText(i))}</div>${this._checkLine(i)}</div>`;
       })
       .join("");
     const group = c.show_controls !== false ? `<div class="group">${this._groupButtons(items)}</div>` : "";
